@@ -3,41 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register - PG Finder</title>
+    <title>Register - CET Thalassery PG Finder</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 </head>
 <body>
     <div class="auth-container">
         <div class="auth-card">
-            <div style="text-align:center; margin-bottom:10px;">
-                <a href="index.html" class="nav-logo" style="justify-content:center; font-size:1.8rem;">
-                    <i class="fas fa-building"></i>
-                    <span>PG Finder</span>
-                </a>
+            <div class="auth-logo">
+                <img src="images/coetlogo.png" alt="CET">
             </div>
             <h2>Create Account</h2>
-            <p class="subtitle">Register to find PGs near Engineering College Thalassery</p>
+            <p class="subtitle">Register to find PGs near CET Thalassery</p>
 
             <form id="registerForm" onsubmit="handleRegister(event)">
                 <div class="form-group">
-                    <label><i class="fas fa-user"></i> Full Name</label>
+                    <label><i class="fas fa-user" style="color:var(--primary);"></i> Full Name <span class="required">*</span></label>
                     <input type="text" id="fullName" placeholder="Enter your full name" required>
                 </div>
 
                 <div class="form-group">
-                    <label><i class="fas fa-envelope"></i> Email</label>
+                    <label><i class="fas fa-envelope" style="color:var(--primary);"></i> Email <span class="required">*</span></label>
                     <input type="email" id="email" placeholder="Enter your email" required>
                 </div>
 
                 <div class="form-group">
-                    <label><i class="fas fa-phone"></i> Phone Number</label>
+                    <label><i class="fas fa-phone" style="color:var(--primary);"></i> Phone Number <span class="required">*</span></label>
                     <input type="tel" id="phone" placeholder="Enter your phone number" required>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label><i class="fas fa-graduation-cap"></i> Department</label>
+                        <label><i class="fas fa-graduation-cap" style="color:var(--primary);"></i> Department <span class="required">*</span></label>
                         <select id="department" required>
                             <option value="">Select Department</option>
                             <option value="Computer Science">Computer Science</option>
@@ -49,7 +46,7 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label><i class="fas fa-calendar"></i> Year</label>
+                        <label><i class="fas fa-calendar" style="color:var(--primary);"></i> Year <span class="required">*</span></label>
                         <select id="year" required>
                             <option value="1st Year">1st Year</option>
                             <option value="2nd Year">2nd Year</option>
@@ -60,12 +57,12 @@
                 </div>
 
                 <div class="form-group">
-                    <label><i class="fas fa-lock"></i> Password</label>
+                    <label><i class="fas fa-lock" style="color:var(--primary);"></i> Password <span class="required">*</span></label>
                     <input type="password" id="password" placeholder="Create a password (min 6 characters)" required minlength="6">
                 </div>
 
                 <div class="form-group">
-                    <label><i class="fas fa-lock"></i> Confirm Password</label>
+                    <label><i class="fas fa-lock" style="color:var(--primary);"></i> Confirm Password <span class="required">*</span></label>
                     <input type="password" id="confirmPassword" placeholder="Confirm your password" required>
                 </div>
 
@@ -76,6 +73,10 @@
 
             <div class="auth-link">
                 Already have an account? <a href="login.html">Login here</a>
+            </div>
+
+            <div style="text-align:center; margin-top:20px;">
+                <a href="index.html" style="color:var(--gray); font-size:0.9rem;">← Back to Home</a>
             </div>
         </div>
     </div>

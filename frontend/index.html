@@ -3,98 +3,145 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PG Finder - Engineering College Thalassery</title>
+    <title>PG Finder - College of Engineering Thalassery</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 </head>
 <body>
+    <!-- Top Header -->
+    <div class="top-header">
+        <div class="top-header-container">
+            <div class="logo-section">
+                <img src="images/coetlogo.png" alt="CET Logo" class="logo-img">
+                <div class="logo-text">
+                    <h1>COLLEGE OF ENGINEERING THALASSERY</h1>
+                    <div class="subtitle1">ISO Certified Institution with NBA Accredited Programmes*</div>
+                    <div class="subtitle2">Government Cost Sharing Engineering College Under CAPE</div>
+                    <div class="subtitle3">Approved by AICTE, Affiliated to APJ Abdul Kalam Technological University<br>
+                    & Cochin University of Science and Technology (CUSAT)</div>
+                </div>
+            </div>
+            <div class="header-info">
+                <div class="header-info-top">
+                    <span><i class="fas fa-university"></i> <strong>College Code : TLY</strong></span>
+                    <span><i class="fas fa-user-circle"></i> <strong>CMS Login</strong></span>
+                    <span><i class="fas fa-phone-alt"></i> <strong>Contact Us</strong></span>
+                    <span><strong>KTU</strong></span>
+                    <span class="online-pay"><i class="fas fa-money-bill-wave"></i> <strong>PG Subscription</strong></span>
+                </div>
+                <div class="header-info-bottom">
+                    <span><i class="fas fa-phone"></i> +91 62383 40901</span>
+                    <span><i class="fas fa-phone"></i> +91 94463 07190</span>
+                    <span><i class="fas fa-envelope"></i> principal@cethalassery.ac.in</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Navbar -->
     <nav class="navbar">
         <div class="nav-container">
-            <a href="index.html" class="nav-logo">
-                <i class="fas fa-building"></i>
-                <span>PG Finder</span>
-            </a>
             <div class="nav-hamburger" onclick="toggleMenu()">
                 <span></span><span></span><span></span>
             </div>
             <ul class="nav-links" id="navLinks">
-                <li><a href="index.html" class="active">Home</a></li>
-                <li><a href="dashboard.html">Browse PGs</a></li>
-                <li id="navProfile" style="display:none;"><a href="#" onclick="showProfile()">Profile</a></li>
-                <li id="navLogin"><a href="login.html" class="btn btn-primary btn-sm">Login</a></li>
-                <li id="navLogout" style="display:none;"><a href="#" onclick="logout()" class="btn btn-danger btn-sm">Logout</a></li>
+                <li><a href="index.html" class="active">HOME</a></li>
+                <li><a href="dashboard.html">BROWSE PGs</a></li>
+                <li><a href="dashboard.html?gender=male">BOYS PG</a></li>
+                <li><a href="dashboard.html?gender=female">GIRLS PG</a></li>
+                <li><a href="payment.html">SUBSCRIBE</a></li>
+                <li id="navProfile" style="display:none;"><a href="#" onclick="showProfile()">PROFILE</a></li>
+                <li id="navAdmin" style="display:none;"><a href="admin.html">ADMIN</a></li>
+                <li id="navLogin"><a href="login.html">LOGIN</a></li>
+                <li id="navLogout" style="display:none;"><a href="#" onclick="logout()">LOGOUT</a></li>
             </ul>
         </div>
     </nav>
 
-    <!-- Hero Section -->
+    <!-- Hero Banner -->
     <section class="hero">
         <div class="hero-content">
-            <h1>Find Your Perfect <span class="highlight">PG</span> Near<br>Engineering College Thalassery</h1>
-            <p>Discover verified, affordable, and comfortable PG accommodations near your college. Search, compare, and get directions — all in one place.</p>
-            <div style="display:flex; gap:15px; justify-content:center; flex-wrap:wrap;">
+            <h1>Find Your Perfect <span class="highlight">PG Accommodation</span><br>Near College of Engineering Thalassery</h1>
+            <p>Discover verified, affordable, and comfortable PG accommodations. Search, compare, and get directions — all in one place.</p>
+            <div class="hero-buttons">
                 <a href="dashboard.html" class="btn btn-primary btn-lg">
                     <i class="fas fa-search"></i> Browse PGs
                 </a>
-                <a href="register.html" class="btn btn-secondary btn-lg" style="border-color:white; color:white;">
+                <a href="register.html" class="btn btn-secondary btn-lg">
                     <i class="fas fa-user-plus"></i> Register Now
                 </a>
             </div>
-            <div class="hero-stats">
-                <div class="hero-stat">
-                    <div class="number" id="totalPGCount">50+</div>
-                    <div class="label">Listed PGs</div>
-                </div>
-                <div class="hero-stat">
-                    <div class="number">500+</div>
-                    <div class="label">Happy Students</div>
-                </div>
-                <div class="hero-stat">
-                    <div class="number">100%</div>
-                    <div class="label">Verified</div>
-                </div>
+        </div>
+    </section>
+
+    <!-- Stats Bar -->
+    <section class="stats-bar">
+        <div class="stats-bar-container">
+            <div class="stat-bar-item">
+                <div class="number" id="totalPGCount">50+</div>
+                <div class="label">Listed PGs</div>
+            </div>
+            <div class="stat-bar-item">
+                <div class="number">500+</div>
+                <div class="label">Happy Students</div>
+            </div>
+            <div class="stat-bar-item">
+                <div class="number">100%</div>
+                <div class="label">Verified Properties</div>
+            </div>
+            <div class="stat-bar-item">
+                <div class="number">24/7</div>
+                <div class="label">Customer Support</div>
             </div>
         </div>
     </section>
 
     <!-- How It Works -->
-    <section style="max-width:1200px; margin:60px auto; padding:0 20px;">
-        <h2 style="text-align:center; font-size:2rem; margin-bottom:40px;">How It Works</h2>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px,1fr)); gap:30px;">
-            <div style="text-align:center; padding:30px;">
-                <div style="width:80px;height:80px;border-radius:50%;background:rgba(108,99,255,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:2rem;color:var(--primary);">
-                    <i class="fas fa-user-plus"></i>
-                </div>
-                <h3>1. Register & Login</h3>
-                <p style="color:var(--gray);margin-top:10px;">Create your account with college details and login to get started.</p>
+    <section class="how-it-works">
+        <div class="steps-container">
+            <div class="section-title">
+                <h2>How It <span>Works</span></h2>
+                <p class="section-subtitle">Find your perfect PG in just 3 simple steps</p>
             </div>
-            <div style="text-align:center; padding:30px;">
-                <div style="width:80px;height:80px;border-radius:50%;background:rgba(255,101,132,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:2rem;color:var(--secondary);">
-                    <i class="fas fa-credit-card"></i>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-icon">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <h3>1. Register & Login</h3>
+                    <p>Create your account with college details and login to get started with finding your perfect PG.</p>
                 </div>
-                <h3>2. Pay Subscription</h3>
-                <p style="color:var(--gray);margin-top:10px;">Pay a small one-time fee of ₹199 to unlock all PG contact details and features.</p>
-            </div>
-            <div style="text-align:center; padding:30px;">
-                <div style="width:80px;height:80px;border-radius:50%;background:rgba(0,200,83,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:2rem;color:var(--success);">
-                    <i class="fas fa-search-location"></i>
+                <div class="step-card">
+                    <div class="step-icon">
+                        <i class="fas fa-credit-card"></i>
+                    </div>
+                    <h3>2. Pay Subscription</h3>
+                    <p>Pay a small one-time fee of ₹199 to unlock all PG contact details and premium features.</p>
                 </div>
-                <h3>3. Search & Navigate</h3>
-                <p style="color:var(--gray);margin-top:10px;">Browse PGs, view details, get directions on map, and contact owners directly.</p>
+                <div class="step-card">
+                    <div class="step-icon">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <h3>3. Search & Navigate</h3>
+                    <p>Browse PGs, view full details, get directions on map, and contact owners directly.</p>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- Featured PGs Preview -->
-    <section style="max-width:1200px; margin:40px auto; padding:0 20px 60px;">
-        <h2 style="text-align:center; font-size:2rem; margin-bottom:10px;">Featured PGs</h2>
-        <p style="text-align:center; color:var(--gray); margin-bottom:40px;">Top-rated accommodations near Engineering College Thalassery</p>
-        <div class="pg-grid" id="featuredPGs">
-            <div class="loading-spinner"><div class="spinner"></div></div>
-        </div>
-        <div style="text-align:center; margin-top:30px;">
-            <a href="dashboard.html" class="btn btn-primary btn-lg">View All PGs <i class="fas fa-arrow-right"></i></a>
+    <!-- Featured PGs -->
+    <section style="padding:70px 0; background:white;">
+        <div style="max-width:1400px; margin:0 auto; padding:0 30px;">
+            <div class="section-title">
+                <h2>Featured <span>PGs</span></h2>
+                <p class="section-subtitle">Top-rated accommodations near College of Engineering Thalassery</p>
+            </div>
+            <div class="pg-grid" id="featuredPGs" style="padding:0;">
+                <div class="loading-spinner"><div class="spinner"></div></div>
+            </div>
+            <div style="text-align:center; margin-top:40px;">
+                <a href="dashboard.html" class="btn btn-primary btn-lg">View All PGs <i class="fas fa-arrow-right"></i></a>
+            </div>
         </div>
     </section>
 
@@ -102,45 +149,64 @@
     <footer class="footer">
         <div class="footer-grid">
             <div>
-                <h4><i class="fas fa-building"></i> PG Finder</h4>
-                <p>The official PG accommodation finder for students of Government Engineering College, Thalassery. Find your perfect stay near college.</p>
+                <div class="footer-logo">
+                    <img src="https://cethalassery.ac.in/images/logo.png" alt="CET" onerror="this.src='https://via.placeholder.com/60?text=CET'">
+                    <div class="text">
+                        <h3>PG Finder</h3>
+                        <p style="font-size:0.85rem;">CET Thalassery</p>
+                    </div>
+                </div>
+                <p>Official PG accommodation finder for students of College of Engineering, Thalassery. Find verified PGs with complete amenities and location details.</p>
             </div>
             <div>
                 <h4>Quick Links</h4>
-                <a href="dashboard.html" style="display:block;">Browse PGs</a>
-                <a href="register.html" style="display:block;">Register</a>
-                <a href="login.html" style="display:block;">Login</a>
-                <a href="payment.html" style="display:block;">Subscribe</a>
+                <a href="index.html" style="display:block;">→ Home</a>
+                <a href="dashboard.html" style="display:block;">→ Browse PGs</a>
+                <a href="register.html" style="display:block;">→ Register</a>
+                <a href="login.html" style="display:block;">→ Login</a>
+                <a href="payment.html" style="display:block;">→ Subscribe</a>
+            </div>
+            <div>
+                <h4>For Students</h4>
+                <a href="dashboard.html?gender=male" style="display:block;">→ Boys PG</a>
+                <a href="dashboard.html?gender=female" style="display:block;">→ Girls PG</a>
+                <a href="dashboard.html?gender=unisex" style="display:block;">→ Unisex PG</a>
+                <a href="#" style="display:block;">→ FAQs</a>
+                <a href="#" style="display:block;">→ Help & Support</a>
             </div>
             <div>
                 <h4>Contact</h4>
-                <p><i class="fas fa-envelope"></i> support@pgfinder.in</p>
-                <p><i class="fas fa-phone"></i> +91 98765 43210</p>
-                <p><i class="fas fa-map-marker-alt"></i> Govt. Eng. College, Thalassery, Kerala</p>
+                <p><i class="fas fa-envelope" style="color:var(--primary-light);"></i> support@pgfinder.in</p>
+                <p><i class="fas fa-phone" style="color:var(--primary-light);"></i> +91 98765 43210</p>
+                <p><i class="fas fa-map-marker-alt" style="color:var(--primary-light);"></i> CET Thalassery, Eranholi PO, Kannur-DT, Kerala</p>
             </div>
         </div>
         <div class="footer-bottom">
-            <p>&copy; 2024 PG Finder - Engineering College Thalassery. Student Project.</p>
+            <p>&copy; 2024 PG Finder - College of Engineering Thalassery. All Rights Reserved.</p>
         </div>
     </footer>
 
     <div class="toast-container" id="toastContainer"></div>
 
     <script src="js/auth.js"></script>
-    <script>
+    <script defer>
         const API_URL = 'http://localhost:5000/api';
 
-        // Load featured PGs
         async function loadFeaturedPGs() {
             try {
-                const res = await fetch(`${API_URL}/pg?limit=3&sort=rating`);
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
+                
+                const res = await fetch(`${API_URL}/pg?limit=3&sort=rating`, { signal: controller.signal });
+                clearTimeout(timeoutId);
                 const data = await res.json();
                 const container = document.getElementById('featuredPGs');
 
                 if (data.pgs && data.pgs.length > 0) {
                     container.innerHTML = data.pgs.map(pg => createPGCard(pg)).join('');
+                    document.getElementById('totalPGCount').textContent = `${data.totalPGs}+`;
                 } else {
-                    container.innerHTML = '<div class="empty-state"><div class="icon">🏠</div><h3>No PGs Available Yet</h3><p>PGs will be listed soon!</p></div>';
+                    container.innerHTML = '<div class="empty-state"><div class="icon">🏠</div><h3>No PGs Listed Yet</h3><p>Check back soon!</p></div>';
                 }
             } catch (error) {
                 console.error('Error loading PGs:', error);
@@ -149,19 +215,19 @@
         }
 
         function createPGCard(pg) {
-            const imageUrl = pg.images && pg.images.length > 0 ? pg.images[0] : 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=800';
+            const imageUrl = pg.images?.[0] || 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=800';
             const rating = pg.averageRating || 0;
             const stars = '★'.repeat(Math.floor(rating)) + '☆'.repeat(5 - Math.floor(rating));
             const genderClass = pg.gender === 'male' ? 'gender-male' : pg.gender === 'female' ? 'gender-female' : 'gender-unisex';
             const availClass = pg.availableRooms === 0 ? 'full' : pg.availableRooms <= 3 ? 'limited' : 'available';
-            const availText = pg.availableRooms === 0 ? 'Full' : `${pg.availableRooms} rooms`;
+            const availText = pg.availableRooms === 0 ? 'Full' : `${pg.availableRooms} Available`;
 
             return `
                 <div class="pg-card" onclick="window.location.href='pg-details.html?id=${pg._id}'">
                     <div class="pg-card-image">
-                        <img src="${imageUrl}" alt="${pg.name}" onerror="this.src='https://via.placeholder.com/400x200?text=PG+Image'">
+                        <img src="${imageUrl}" alt="${pg.name}" loading="lazy" onerror="this.src='https://via.placeholder.com/400x220?text=PG+Image'">
                         ${pg.isVerified ? '<span class="pg-badge verified"><i class="fas fa-check-circle"></i> Verified</span>' : ''}
-                        <span class="pg-badge ${genderClass}" style="left:auto;right:12px;top:50px;">${pg.gender}</span>
+                        <span class="pg-badge ${genderClass}" style="left:auto;right:12px;">${pg.gender}</span>
                     </div>
                     <div class="pg-card-body">
                         <h3>${pg.name}</h3>
@@ -171,15 +237,14 @@
                         </div>
                         <div class="pg-rating">
                             <span class="stars">${stars}</span>
-                            <span class="rating-text">${rating} (${pg.reviews?.length || 0} reviews)</span>
+                            <span class="rating-text">${rating.toFixed(1)} (${pg.reviews?.length || 0} reviews)</span>
                         </div>
                         <div class="pg-amenities-preview">
                             ${(pg.amenities || []).slice(0, 4).map(a => `<span class="amenity-tag">${a}</span>`).join('')}
-                            ${(pg.amenities || []).length > 4 ? `<span class="amenity-tag">+${pg.amenities.length - 4} more</span>` : ''}
                         </div>
                         <div class="pg-card-footer">
                             <div class="pg-price">₹${pg.pricing?.doubleSharing || 'N/A'}<span>/month</span></div>
-                            <div>
+                            <div style="text-align:right;">
                                 <div class="pg-distance"><i class="fas fa-road"></i> ${pg.distanceFromCollege || 'N/A'}</div>
                                 <span class="pg-availability ${availClass}">${availText}</span>
                             </div>
@@ -189,8 +254,11 @@
             `;
         }
 
-        loadFeaturedPGs();
-        checkAuthState();
+        // Load data without blocking page render
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFeaturedPGs();
+            checkAuthState();
+        });
     </script>
 </body>
 </html>
