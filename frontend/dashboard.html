@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse PGs - CET Thalassery PG Finder</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body>
+    <!-- Top Header -->
+    <div class="top-header">
+        <div class="top-header-container">
+            <div class="logo-section">
+                <img src="images/coetlogo.png" alt="CET Logo" class="logo-img">
+                <div class="logo-text">
+                    <h1>COLLEGE OF ENGINEERING THALASSERY</h1>
+                    <div class="subtitle1">ISO Certified Institution with NBA Accredited Programmes*</div>
+                    <div class="subtitle2">Government Cost Sharing Engineering College Under CAPE</div>
+                    <div class="subtitle3">Approved by AICTE, Affiliated to APJ Abdul Kalam Technological University<br>
+                    & Cochin University of Science and Technology (CUSAT)</div>
+                </div>
+            </div>
+            <div class="header-info">
+                <div class="header-info-top">
+                    <span><i class="fas fa-university"></i> <strong>College Code : TLY</strong></span>
+                    <span><i class="fas fa-phone-alt"></i> <strong>Contact Us</strong></span>
+                    <span class="online-pay"><i class="fas fa-money-bill-wave"></i> <strong>PG Subscription</strong></span>
+                </div>
+                <div class="header-info-bottom">
+                    <span><i class="fas fa-phone"></i> +91 62383 40901</span>
+                    <span><i class="fas fa-envelope"></i> principal@cethalassery.ac.in</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-hamburger" onclick="toggleMenu()">
+                <span></span><span></span><span></span>
+            </div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">HOME</a></li>
+                <li><a href="dashboard.html" class="active">BROWSE PGs</a></li>
+                <li><a href="dashboard.html?gender=male">BOYS PG</a></li>
+                <li><a href="dashboard.html?gender=female">GIRLS PG</a></li>
+                <li><a href="payment.html">SUBSCRIBE</a></li>
+                <li id="navProfile" style="display:none;"><a href="#" onclick="showProfile()">PROFILE</a></li>
+                <li id="navAdmin" style="display:none;"><a href="admin.html">ADMIN</a></li>
+                <li id="navLogin"><a href="login.html">LOGIN</a></li>
+                <li id="navLogout" style="display:none;"><a href="#" onclick="logout()">LOGOUT</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Page Banner -->
+    <section class="page-banner">
+        <div class="banner-content">
+            <h1 class="banner-title">Browse PGs</h1>
+            <div class="breadcrumb">
+                <a href="index.html">Home</a>
+                <span class="separator">▸</span>
+                <span class="current">Browse PGs</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Search Section -->
+    <section class="search-section">
+        <div class="search-container">
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="🔍 Search by name, area, or keyword...">
+                <select id="genderFilter">
+                    <option value="all">All Gender</option>
+                    <option value="male">Boys PG</option>
+                    <option value="female">Girls PG</option>
+                    <option value="unisex">Unisex PG</option>
+                </select>
+                <select id="sortFilter">
+                    <option value="rating">Top Rated</option>
+                    <option value="price_low">Price: Low to High</option>
+                    <option value="price_high">Price: High to Low</option>
+                    <option value="newest">Newest First</option>
+                </select>
+                <button class="btn btn-primary" onclick="searchPGs()">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filters -->
+    <div class="filters-section">
+        <div class="filters-row">
+            <span style="font-weight:700; color:var(--secondary); margin-right:10px; font-family:'Georgia',serif;">Filter by Amenities:</span>
+            <button class="filter-chip amenity-filter" data-amenity="WiFi" onclick="toggleAmenity(this)">📶 WiFi</button>
+            <button class="filter-chip amenity-filter" data-amenity="Food" onclick="toggleAmenity(this)">🍽️ Food</button>
+            <button class="filter-chip amenity-filter" data-amenity="AC" onclick="toggleAmenity(this)">❄️ AC</button>
+            <button class="filter-chip amenity-filter" data-amenity="Parking" onclick="toggleAmenity(this)">🅿️ Parking</button>
+            <button class="filter-chip amenity-filter" data-amenity="Gym" onclick="toggleAmenity(this)">💪 Gym</button>
+            <button class="filter-chip amenity-filter" data-amenity="Attached Bathroom" onclick="toggleAmenity(this)">🚿 Attached Bath</button>
+            <button class="filter-chip amenity-filter" data-amenity="Security" onclick="toggleAmenity(this)">🔒 Security</button>
+            <button class="filter-chip" onclick="clearFilters()" style="background:var(--danger);color:white;border-color:var(--danger);">✕ Clear All</button>
+        </div>
+    </div>
+
+    <!-- Results Info -->
+    <div style="max-width:1400px; margin:0 auto 20px; padding:0 30px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px;">
+        <p id="resultCount" style="color:var(--gray); font-weight:600; font-size:1rem;">Loading PGs...</p>
+        <div id="subscriptionBadge" style="display:none;"></div>
+    </div>
+
+    <!-- PG Grid -->
+    <div class="pg-grid" id="pgGrid">
+        <div class="loading-spinner"><div class="spinner"></div></div>
+    </div>
+
+    <!-- Pagination -->
+    <div id="pagination" style="max-width:1400px; margin:30px auto; padding:0 30px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;"></div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div>
+                <div class="footer-logo">
+                    <img src="https://cethalassery.ac.in/images/logo.png" alt="CET" onerror="this.src='https://via.placeholder.com/60?text=CET'">
+                    <div class="text"><h3>PG Finder</h3></div>
+                </div>
+                <p>Official PG accommodation finder for CET Thalassery students.</p>
+            </div>
+            <div>
+                <h4>Quick Links</h4>
+                <a href="index.html" style="display:block;">→ Home</a>
+                <a href="dashboard.html" style="display:block;">→ Browse PGs</a>
+                <a href="register.html" style="display:block;">→ Register</a>
+            </div>
+            <div>
+                <h4>Categories</h4>
+                <a href="?gender=male" style="display:block;">→ Boys PG</a>
+                <a href="?gender=female" style="display:block;">→ Girls PG</a>
+            </div>
+            <div>
+                <h4>Contact</h4>
+                <p><i class="fas fa-envelope" style="color:var(--primary-light);"></i> support@pgfinder.in</p>
+                <p><i class="fas fa-phone" style="color:var(--primary-light);"></i> +91 98765 43210</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 PG Finder - CET Thalassery</p>
+        </div>
+    </footer>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let selectedAmenities = [];
+        let currentPage = 1;
+
+        // Get URL params for filter
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('gender')) {
+            setTimeout(() => {
+                document.getElementById('genderFilter').value = urlParams.get('gender');
+                searchPGs();
+            }, 100);
+        }
+
+        async function searchPGs(page = 1) {
+            currentPage = page;
+            const search = document.getElementById('searchInput').value;
+            const gender = document.getElementById('genderFilter').value;
+            const sort = document.getElementById('sortFilter').value;
+            const amenities = selectedAmenities.join(',');
+
+            const params = new URLSearchParams({
+                page, limit: 12, sort,
+                ...(search && { search }),
+                ...(gender !== 'all' && { gender }),
+                ...(amenities && { amenities })
+            });
+
+            try {
+                const token = localStorage.getItem('token');
+                const headers = {};
+                if (token) headers['Authorization'] = `Bearer ${token}`;
+
+                const res = await fetch(`${API_URL}/pg?${params}`, { headers });
+                const data = await res.json();
+
+                document.getElementById('resultCount').textContent =
+                    `Showing ${data.pgs.length} of ${data.totalPGs} PGs`;
+
+                const grid = document.getElementById('pgGrid');
+
+                if (data.pgs.length === 0) {
+                    grid.innerHTML = `
+                        <div class="empty-state">
+                            <div class="icon">🔍</div>
+                            <h3>No PGs Found</h3>
+                            <p>Try different search criteria or clear filters</p>
+                            <button class="btn btn-primary" onclick="clearFilters()">Clear Filters</button>
+                        </div>
+                    `;
+                } else {
+                    grid.innerHTML = data.pgs.map(pg => createPGCard(pg)).join('');
+                }
+
+                renderPagination(data.currentPage, data.totalPages);
+            } catch (error) {
+                document.getElementById('pgGrid').innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">⚠️</div>
+                        <h3>Connection Error</h3>
+                        <p>Make sure the backend server is running on port 5000</p>
+                    </div>
+                `;
+            }
+        }
+
+        function createPGCard(pg) {
+            const imageUrl = pg.images?.[0] || 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=800';
+            const rating = pg.averageRating || 0;
+            const stars = '★'.repeat(Math.floor(rating)) + '☆'.repeat(5 - Math.floor(rating));
+            const genderClass = pg.gender === 'male' ? 'gender-male' : pg.gender === 'female' ? 'gender-female' : 'gender-unisex';
+            const availClass = pg.availableRooms === 0 ? 'full' : pg.availableRooms <= 3 ? 'limited' : 'available';
+            const availText = pg.availableRooms === 0 ? 'Full' : `${pg.availableRooms} Available`;
+
+            const nameHtml = pg.isMasked 
+                ? `<h3 style="filter: blur(4px); user-select: none;">${pg.name}</h3>` 
+                : `<h3>${pg.name}</h3>`;
+
+            const contactHtml = pg.isMasked
+                ? `<button class="btn btn-primary" style="width: 100%; margin-top: 10px; font-size: 0.9rem; padding: 8px;" onclick="event.stopPropagation(); window.location.href='payment.html'">🔒 Subscribe to Unlock Details</button>`
+                : `<div style="margin-top: 10px; font-weight: 600; color: var(--secondary); font-size: 0.95rem;"><i class="fas fa-phone-alt"></i> ${pg.contactNumber || 'Contact not provided'}</div>`;
+
+            return `
+                <div class="pg-card" onclick="window.location.href='pg-details.html?id=${pg._id}'">
+                    <div class="pg-card-image">
+                        <img src="${imageUrl}" alt="${pg.name}" onerror="this.src='https://via.placeholder.com/400x220?text=PG'">
+                        ${pg.isVerified ? '<span class="pg-badge verified"><i class="fas fa-check-circle"></i> Verified</span>' : ''}
+                        <span class="pg-badge ${genderClass}" style="left:auto;right:12px;">${pg.gender.charAt(0).toUpperCase() + pg.gender.slice(1)}</span>
+                    </div>
+                    <div class="pg-card-body">
+                        ${nameHtml}
+                        <div class="pg-location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            ${pg.address?.area || ''}, ${pg.address?.city || 'Thalassery'}
+                        </div>
+                        <div class="pg-rating">
+                            <span class="stars">${stars}</span>
+                            <span class="rating-text">${rating.toFixed(1)}</span>
+                        </div>
+                        <div class="pg-amenities-preview">
+                            ${(pg.amenities || []).slice(0, 3).map(a => `<span class="amenity-tag">${a}</span>`).join('')}
+                            ${(pg.amenities || []).length > 3 ? `<span class="amenity-tag">+${pg.amenities.length - 3}</span>` : ''}
+                        </div>
+                        ${contactHtml}
+                        <div class="pg-card-footer">
+                            <div class="pg-price">₹${pg.pricing?.doubleSharing || 'N/A'}<span>/month</span></div>
+                            <div style="text-align:right;">
+                                <div class="pg-distance"><i class="fas fa-road"></i> ${pg.distanceFromCollege}</div>
+                                <span class="pg-availability ${availClass}">${availText}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleAmenity(btn) {
+            const amenity = btn.dataset.amenity;
+            const idx = selectedAmenities.indexOf(amenity);
+            if (idx > -1) {
+                selectedAmenities.splice(idx, 1);
+                btn.classList.remove('active');
+            } else {
+                selectedAmenities.push(amenity);
+                btn.classList.add('active');
+            }
+            searchPGs();
+        }
+
+        function clearFilters() {
+            selectedAmenities = [];
+            document.querySelectorAll('.amenity-filter').forEach(b => b.classList.remove('active'));
+            document.getElementById('searchInput').value = '';
+            document.getElementById('genderFilter').value = 'all';
+            document.getElementById('sortFilter').value = 'rating';
+            searchPGs();
+        }
+
+        function renderPagination(current, total) {
+            const container = document.getElementById('pagination');
+            if (total <= 1) { container.innerHTML = ''; return; }
+
+            let html = '';
+            if (current > 1) html += `<button class="btn btn-outline btn-sm" onclick="searchPGs(${current - 1})">← Prev</button>`;
+            for (let i = 1; i <= total; i++) {
+                html += `<button class="btn ${i === current ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="searchPGs(${i})">${i}</button>`;
+            }
+            if (current < total) html += `<button class="btn btn-outline btn-sm" onclick="searchPGs(${current + 1})">Next →</button>`;
+            container.innerHTML = html;
+        }
+
+        document.getElementById('searchInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') searchPGs();
+        });
+        document.getElementById('genderFilter').addEventListener('change', () => searchPGs());
+        document.getElementById('sortFilter').addEventListener('change', () => searchPGs());
+
+        function showSubscriptionStatus() {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            const badge = document.getElementById('subscriptionBadge');
+            if (user.isPaid) {
+                badge.innerHTML = '<span style="background:var(--success);color:white;padding:8px 16px;border-radius:4px;font-weight:700;font-size:0.85rem;">✓ FULL ACCESS ACTIVE</span>';
+                badge.style.display = 'block';
+            } else if (localStorage.getItem('token')) {
+                badge.innerHTML = '<a href="payment.html" style="background:var(--warning);color:var(--dark);padding:8px 16px;border-radius:4px;font-weight:700;font-size:0.85rem;text-decoration:none;">🔒 SUBSCRIBE FOR FULL ACCESS</a>';
+                badge.style.display = 'block';
+            }
+        }
+
+        searchPGs();
+        checkAuthState();
+        showSubscriptionStatus();
+    </script>
+</body>
+</html>

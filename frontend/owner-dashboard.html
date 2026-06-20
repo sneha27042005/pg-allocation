@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Dashboard | CET Thalassery PG Finder</title>
+    <meta name="description" content="Manage your PG listing.">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        .dashboard-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+            min-height: calc(100vh - 250px);
+        }
+
+        .pg-info-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-top: 4px solid var(--primary);
+        }
+
+        .pg-info-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--gray-medium);
+        }
+
+        .pg-info-header h2 {
+            color: var(--secondary);
+            font-family: 'Georgia', serif;
+            font-size: 1.8rem;
+            margin: 0;
+        }
+
+        .pg-info-header .status {
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: rgba(40,167,69,0.1);
+            color: var(--success);
+        }
+
+        .pg-info-header .status.inactive {
+            background: rgba(220,53,69,0.1);
+            color: var(--danger);
+        }
+
+        .edit-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .edit-form-grid .full-width {
+            grid-column: 1 / -1;
+        }
+
+        @media (max-width: 768px) {
+            .edit-form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .no-pg-message {
+            text-align: center;
+            padding: 50px 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-top: 4px solid var(--warning);
+        }
+
+        .no-pg-message i {
+            font-size: 3rem;
+            color: var(--warning);
+            margin-bottom: 20px;
+        }
+        
+        .no-pg-message h3 {
+            font-family: 'Georgia', serif;
+            color: var(--secondary);
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Header -->
+    <div class="top-header">
+        <div class="top-header-container">
+            <div class="logo-section">
+                <img src="images/coetlogo.png" alt="CET Logo" class="logo-img">
+                <div class="logo-text">
+                    <h1>COLLEGE OF ENGINEERING THALASSERY
+                        <span style="background:var(--primary);color:white;padding:3px 10px;border-radius:4px;font-size:0.65rem;margin-left:8px;vertical-align:middle;">OWNER</span>
+                    </h1>
+                    <div class="subtitle1">PG Finder System</div>
+                </div>
+            </div>
+            <div class="header-info">
+                <div class="header-info-top">
+                    <span id="welcomeUser"><i class="fas fa-user-circle"></i> Welcome, Owner</span>
+                </div>
+                <div class="header-info-bottom">
+                    <a href="#" onclick="logout()" class="btn btn-outline btn-sm"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="dashboard-container">
+
+        <!-- Loading State -->
+        <div id="loadingState" style="text-align:center; padding: 50px;">
+            <div class="spinner" style="width:40px;height:40px;border-width:4px;margin:0 auto 20px;"></div>
+            <p>Loading your PG information...</p>
+        </div>
+
+        <!-- No PG Linked State -->
+        <div id="noPgState" class="no-pg-message" style="display: none;">
+            <i class="fas fa-building"></i>
+            <h3>No PG Listing Linked</h3>
+            <p style="color: var(--gray); margin-bottom: 20px;">
+                Your account has been approved, but it seems there is no PG listing currently linked to your email address (<strong id="ownerEmailDisplay"></strong>).
+            </p>
+            <p>Please contact the system administrator to have your property linked to this account.</p>
+            <div style="margin-top: 30px;">
+                <a href="mailto:admin@pgfinder.com" class="btn btn-primary"><i class="fas fa-envelope"></i> Contact Admin</a>
+            </div>
+        </div>
+
+        <!-- PG Editor State -->
+        <div id="pgEditorState" style="display: none;">
+            <div class="pg-info-card">
+                <div class="pg-info-header">
+                    <div>
+                        <h2 id="pgNameDisplay">Loading...</h2>
+                        <p style="color: var(--gray); font-size: 0.9rem; margin-top: 5px;"><i class="fas fa-map-marker-alt"></i> <span id="pgAreaDisplay">Loading...</span></p>
+                    </div>
+                    <span id="pgStatusBadge" class="status">Loading...</span>
+                </div>
+
+                <form id="editPGForm" onsubmit="handleUpdatePG(event)">
+                    <div class="edit-form-grid">
+                        
+                        <!-- Contact Info -->
+                        <div class="form-group">
+                            <label>Owner / Manager Name</label>
+                            <input type="text" id="editOwnerName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Contact Number (Shown to subscribed students)</label>
+                            <input type="text" id="editContactNumber" required>
+                        </div>
+
+                        <!-- Capacity & Pricing -->
+                        <div class="form-group">
+                            <label>Total Capacity (Beds)</label>
+                            <input type="number" id="editTotalCapacity" required min="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Vacant Space (Available Beds)</label>
+                            <input type="number" id="editVacantSpace" required min="0">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Single Room Price (₹ / month)</label>
+                            <input type="number" id="editPriceSingle" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Double Sharing Price (₹ / month)</label>
+                            <input type="number" id="editPriceDouble" required min="0">
+                        </div>
+
+                        <!-- Description & Features -->
+                        <div class="form-group full-width">
+                            <label>PG Description</label>
+                            <textarea id="editDescription" rows="4" required></textarea>
+                        </div>
+                        
+                        <!-- Arrays as comma separated for simplicity in UI -->
+                        <div class="form-group full-width">
+                            <label>Amenities (Comma separated)</label>
+                            <input type="text" id="editAmenities" placeholder="WiFi, AC, Laundry, Meals">
+                            <small style="color: var(--gray); display: block; margin-top: 4px;">Example: WiFi, AC, Laundry, Meals</small>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label>Rules (Comma separated)</label>
+                            <input type="text" id="editRules" placeholder="No smoking, Gate closes at 9 PM">
+                            <small style="color: var(--gray); display: block; margin-top: 4px;">Example: No smoking, Gate closes at 9 PM</small>
+                        </div>
+
+                        <!-- Media & Documents Upload -->
+                        <div class="form-group full-width">
+                            <h4 style="color:var(--secondary);margin-bottom:10px;"><i class="fas fa-images"></i> Media & Documents</h4>
+                            
+                            <div style="background:var(--gray-light); padding:20px; border-radius:8px; border: 1px dashed var(--gray);">
+                                <label style="font-weight:600;display:block;margin-bottom:8px;">Upload Images / PDFs (Max 5 files)</label>
+                                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                                    <input type="file" id="mediaUpload" multiple accept="image/jpeg, image/png, application/pdf" style="background:white; border:1px solid #ddd; padding:8px; border-radius:4px; flex:1;">
+                                    <button type="button" class="btn btn-primary" onclick="uploadMedia()" id="uploadBtn"><i class="fas fa-upload"></i> Upload Files</button>
+                                </div>
+                                <small style="color:var(--gray); display:block; margin-top:8px;">Only .jpg, .png, and .pdf files are allowed (Max 5MB each).</small>
+                            </div>
+
+                            <div id="mediaGallery" style="display:flex; flex-wrap:wrap; gap:15px; margin-top:20px;">
+                                <!-- Uploaded media will be populated here -->
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--gray-medium); display: flex; justify-content: flex-end; gap: 15px;">
+                        <button type="button" class="btn btn-outline" onclick="loadMyPG()">Discard Changes</button>
+                        <button type="submit" class="btn btn-primary" id="saveBtn"><i class="fas fa-save"></i> Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+
+        // ── Auth Guard ────────────────────────────────────────
+        let currentUser = null;
+        (function() {
+            currentUser = JSON.parse(localStorage.getItem('user') || '{}');
+            if (!localStorage.getItem('token') || currentUser.role !== 'owner') {
+                showToast('Owner access required', 'error');
+                setTimeout(() => window.location.href = 'owner-login.html', 1200);
+            } else {
+                document.getElementById('welcomeUser').innerHTML = `<i class="fas fa-user-circle"></i> Welcome, ${escHtml(currentUser.fullName)}`;
+                document.getElementById('ownerEmailDisplay').textContent = currentUser.email;
+            }
+        })();
+
+        // ── Load PG Data ──────────────────────────────────────
+        async function loadMyPG() {
+            const token = localStorage.getItem('token');
+            const loading = document.getElementById('loadingState');
+            const noPg = document.getElementById('noPgState');
+            const editor = document.getElementById('pgEditorState');
+
+            loading.style.display = 'block';
+            noPg.style.display = 'none';
+            editor.style.display = 'none';
+
+            try {
+                const res = await fetch(`${API_URL}/owner/my-pg`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+
+                loading.style.display = 'none';
+
+                if (res.ok && data.hasPG) {
+                    populateForm(data.pg);
+                    editor.style.display = 'block';
+                } else {
+                    noPg.style.display = 'block';
+                }
+            } catch (err) {
+                loading.style.display = 'none';
+                showToast('Error loading your PG information', 'error');
+            }
+        }
+
+        function populateForm(pg) {
+            // Header info
+            document.getElementById('pgNameDisplay').textContent = pg.name;
+            document.getElementById('pgAreaDisplay').textContent = pg.area || 'Address details managed by admin';
+            
+            const badge = document.getElementById('pgStatusBadge');
+            if (pg.isActive) {
+                badge.textContent = 'Active Listing';
+                badge.className = 'status';
+            } else {
+                badge.textContent = 'Inactive Listing';
+                badge.className = 'status inactive';
+            }
+
+            // Form inputs
+            document.getElementById('editOwnerName').value = pg.ownerName || '';
+            document.getElementById('editContactNumber').value = pg.contactNumber || '';
+            document.getElementById('editTotalCapacity').value = pg.totalCapacity || '';
+            document.getElementById('editVacantSpace').value = pg.vacantSpace || '0';
+            document.getElementById('editPriceSingle').value = pg.priceSingle || '';
+            document.getElementById('editPriceDouble').value = pg.priceDouble || '';
+            document.getElementById('editDescription').value = pg.description || '';
+            
+            // Arrays to comma strings
+            document.getElementById('editAmenities').value = (pg.amenities || []).join(', ');
+            document.getElementById('editRules').value = (pg.rules || []).join(', ');
+
+            // Populate Media Gallery
+            const gallery = document.getElementById('mediaGallery');
+            if (pg.images && pg.images.length > 0) {
+                gallery.innerHTML = pg.images.map(url => {
+                    const isPdf = url.toLowerCase().endsWith('.pdf');
+                    if (isPdf) {
+                        return `<div style="border:1px solid var(--gray-medium); border-radius:8px; padding:15px; width:150px; text-align:center; background:white;">
+                                    <i class="fas fa-file-pdf" style="font-size:3rem; color:var(--danger); margin-bottom:10px;"></i>
+                                    <br><a href="${url}" target="_blank" style="font-size:0.85rem; color:var(--primary); word-break:break-all;">View PDF</a>
+                                </div>`;
+                    } else {
+                        return `<div style="border:1px solid var(--gray-medium); border-radius:8px; overflow:hidden; width:150px; height:150px; background:white;">
+                                    <a href="${url}" target="_blank"><img src="${url}" style="width:100%; height:100%; object-fit:cover;" alt="PG Image"></a>
+                                </div>`;
+                    }
+                }).join('');
+            } else {
+                gallery.innerHTML = '<p style="color:var(--gray); font-style:italic;">No media uploaded yet.</p>';
+            }
+        }
+
+        // ── Save Updates ──────────────────────────────────────
+        async function handleUpdatePG(e) {
+            e.preventDefault();
+            const token = localStorage.getItem('token');
+            const btn = document.getElementById('saveBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<div class="spinner" style="width:14px;height:14px;border-width:2px;display:inline-block;margin-right:8px;vertical-align:middle;"></div> Saving...';
+            btn.disabled = true;
+
+            // Parse comma strings to arrays
+            const amenitiesStr = document.getElementById('editAmenities').value;
+            const rulesStr = document.getElementById('editRules').value;
+            
+            const payload = {
+                ownerName:     document.getElementById('editOwnerName').value,
+                contactNumber: document.getElementById('editContactNumber').value,
+                totalCapacity: parseInt(document.getElementById('editTotalCapacity').value) || 0,
+                vacantSpace:   parseInt(document.getElementById('editVacantSpace').value) || 0,
+                priceSingle:   parseInt(document.getElementById('editPriceSingle').value) || null,
+                priceDouble:   parseInt(document.getElementById('editPriceDouble').value) || null,
+                description:   document.getElementById('editDescription').value,
+                amenities:     amenitiesStr ? amenitiesStr.split(',').map(s => s.trim()).filter(s => s) : [],
+                rules:         rulesStr ? rulesStr.split(',').map(s => s.trim()).filter(s => s) : [],
+            };
+
+            try {
+                const res = await fetch(`${API_URL}/owner/my-pg`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                const data = await res.json();
+                
+                if (res.ok) {
+                    showToast(data.message, 'success');
+                    // Reload to get formatted data
+                    setTimeout(loadMyPG, 500);
+                } else {
+                    showToast(data.message || 'Error saving updates', 'error');
+                }
+            } catch (err) {
+                showToast('Connection error', 'error');
+            }
+
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+
+        // ── Upload Media ──────────────────────────────────────
+        async function uploadMedia() {
+            const fileInput = document.getElementById('mediaUpload');
+            const files = fileInput.files;
+
+            if (files.length === 0) {
+                return showToast('Please select at least one file to upload.', 'error');
+            }
+
+            if (files.length > 5) {
+                return showToast('You can only upload a maximum of 5 files at a time.', 'error');
+            }
+
+            const token = localStorage.getItem('token');
+            const btn = document.getElementById('uploadBtn');
+            const originalText = btn.innerHTML;
+            
+            btn.innerHTML = '<div class="spinner" style="width:14px;height:14px;border-width:2px;display:inline-block;margin-right:8px;vertical-align:middle;"></div> Uploading...';
+            btn.disabled = true;
+
+            const formData = new FormData();
+            for (let i = 0; i < files.length; i++) {
+                formData.append('files', files[i]);
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/owner/my-pg/upload`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                        // Note: Do NOT set Content-Type for FormData, browser sets it automatically with the boundary
+                    },
+                    body: formData
+                });
+                
+                const data = await res.json();
+                
+                if (res.ok) {
+                    showToast(data.message, 'success');
+                    fileInput.value = ''; // Clear input
+                    setTimeout(loadMyPG, 500); // Reload gallery
+                } else {
+                    showToast(data.message || 'Error uploading files', 'error');
+                }
+            } catch (err) {
+                showToast('Connection error during upload', 'error');
+            }
+
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+
+        // ── XSS helper ────────────────────────────────────────
+        function escHtml(str) {
+            return String(str || '')
+                .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+                .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        // Init
+        if (currentUser && currentUser.role === 'owner') {
+            loadMyPG();
+        }
+    </script>
+</body>
+</html>

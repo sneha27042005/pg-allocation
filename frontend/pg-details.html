@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PG Details - CET Thalassery PG Finder</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+    <!-- Top Header -->
+    <div class="top-header">
+        <div class="top-header-container">
+            <div class="logo-section">
+                <img src="images/coetlogo.png" alt="CET" class="logo-img">
+                <div class="logo-text">
+                    <h1>COLLEGE OF ENGINEERING THALASSERY</h1>
+                    <div class="subtitle1">ISO Certified Institution with NBA Accredited Programmes*</div>
+                    <div class="subtitle2">Government Cost Sharing Engineering College Under CAPE</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-hamburger" onclick="toggleMenu()">
+                <span></span><span></span><span></span>
+            </div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">HOME</a></li>
+                <li><a href="dashboard.html">BROWSE PGs</a></li>
+                <li><a href="payment.html">SUBSCRIBE</a></li>
+                <li id="navLogin"><a href="login.html">LOGIN</a></li>
+                <li id="navLogout" style="display:none;"><a href="#" onclick="logout()">LOGOUT</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Page Banner -->
+    <section class="page-banner" style="height:300px;">
+        <div class="banner-content">
+            <h1 class="banner-title" id="bannerTitle">PG Details</h1>
+            <div class="breadcrumb">
+                <a href="index.html">Home</a>
+                <span class="separator">▸</span>
+                <a href="dashboard.html">Browse PGs</a>
+                <span class="separator">▸</span>
+                <span class="current" id="breadcrumbName">Details</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="pg-detail-container" id="pgDetailContainer">
+        <div class="loading-spinner"><div class="spinner"></div></div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-bottom" style="border:none; padding-top:30px;">
+            <p>&copy; 2024 PG Finder - CET Thalassery</p>
+        </div>
+    </footer>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        const pgId = new URLSearchParams(window.location.search).get('id');
+
+        async function loadPGDetails() {
+            if (!pgId) {
+                document.getElementById('pgDetailContainer').innerHTML = '<div class="empty-state"><h3>PG Not Found</h3><a href="dashboard.html" class="btn btn-primary">Go Back</a></div>';
+                return;
+            }
+
+            const token = localStorage.getItem('token');
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            const isPaid = user.isPaid;
+
+            try {
+                let pg;
+                if (isPaid && token) {
+                    const res = await fetch(`${API_URL}/pg/${pgId}/full`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    if (res.status === 403) {
+                        const basicRes = await fetch(`${API_URL}/pg/${pgId}/basic`);
+                        pg = await basicRes.json();
+                        pg._limited = true;
+                    } else {
+                        pg = await res.json();
+                    }
+                } else {
+                    const headers = {};
+                    if (token) headers['Authorization'] = `Bearer ${token}`;
+                    const res = await fetch(`${API_URL}/pg/${pgId}/basic`, { headers });
+                    pg = await res.json();
+                    pg._limited = true;
+                }
+
+                renderPGDetails(pg);
+            } catch (error) {
+                document.getElementById('pgDetailContainer').innerHTML = '<div class="empty-state"><h3>Error Loading PG Details</h3><a href="dashboard.html" class="btn btn-primary">Go Back</a></div>';
+            }
+        }
+
+        function renderPGDetails(pg) {
+            document.getElementById('bannerTitle').textContent = pg.name;
+            document.getElementById('breadcrumbName').textContent = pg.name;
+            document.title = `${pg.name} - PG Finder`;
+
+            const isLimited = pg._limited;
+            const mainImage = pg.images?.[0] || 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=800';
+            const rating = pg.averageRating || 0;
+            const stars = '★'.repeat(Math.floor(rating)) + '☆'.repeat(5 - Math.floor(rating));
+
+            const amenityIcons = {
+                'WiFi': '📶', 'AC': '❄️', 'Parking': '🅿️', 'Laundry': '👔', 'Food': '🍽️',
+                'Hot Water': '🚿', 'TV': '📺', 'Gym': '💪', 'Power Backup': '🔋',
+                'Security': '🔒', 'CCTV': '📷', 'Cleaning': '🧹', 'Fridge': '🧊',
+                'Washing Machine': '🫧', 'Study Room': '📚', 'Attached Bathroom': '🛁'
+            };
+
+            let html = `
+                <div class="pg-detail-header">
+                    <div class="pg-gallery">
+                        <img src="${mainImage}" alt="${pg.name}" class="main-image" onerror="this.src='https://via.placeholder.com/800x400?text=PG'">
+                        ${pg.images && pg.images.length > 1 ? `
+                            <div style="display:flex;gap:10px;margin-top:10px;">
+                                ${pg.images.slice(1, 4).map(img => `
+                                    <img src="${img}" style="width:calc(33.33% - 7px);height:100px;object-fit:cover;border-radius:8px;cursor:pointer;border:1px solid var(--gray-medium);"
+                                         onclick="document.querySelector('.main-image').src=this.src"
+                                         onerror="this.style.display='none'">
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <div class="pg-info-card">
+                        <div style="display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:10px;">
+                            <div>
+                                ${pg.isVerified ? '<span style="background:var(--success);color:white;padding:4px 12px;border-radius:4px;font-size:0.7rem;font-weight:700;text-transform:uppercase;">✓ VERIFIED</span>' : ''}
+                                <h1 style="margin-top:8px; ${pg.isMasked ? 'filter: blur(5px); user-select: none;' : ''}">${pg.name}</h1>
+                            </div>
+                            <span style="background:${pg.gender === 'male' ? 'var(--accent)' : pg.gender === 'female' ? '#d63384' : 'var(--warning)'};color:${pg.gender === 'unisex' ? 'var(--dark)' : 'white'};padding:6px 14px;border-radius:4px;font-size:0.75rem;font-weight:700;text-transform:uppercase;">${pg.gender}</span>
+                        </div>
+                        
+                        <div class="pg-location" style="margin-top:12px;">
+                            <i class="fas fa-map-marker-alt"></i>
+                            ${pg.address?.area || ''}, ${pg.address?.city || 'Thalassery'}
+                        </div>
+
+                        <div class="pg-rating" style="margin:10px 0;">
+                            <span class="stars" style="font-size:1.3rem;">${stars}</span>
+                            <span class="rating-text">${rating.toFixed(1)} rating</span>
+                        </div>
+
+                        <div style="display:flex;gap:25px;margin:18px 0;padding:15px 0;border-top:1px solid var(--gray-light);border-bottom:1px solid var(--gray-light);">
+                            <div>
+                                <div style="font-size:0.8rem;color:var(--gray);text-transform:uppercase;font-weight:600;">Distance</div>
+                                <div style="font-weight:700;font-size:1.1rem;color:var(--secondary);"><i class="fas fa-road" style="color:var(--primary);"></i> ${pg.distanceFromCollege}</div>
+                            </div>
+                            <div>
+                                <div style="font-size:0.8rem;color:var(--gray);text-transform:uppercase;font-weight:600;">Available</div>
+                                <div style="font-weight:700;font-size:1.1rem;color:${pg.availableRooms > 3 ? 'var(--success)' : pg.availableRooms > 0 ? 'var(--warning)' : 'var(--danger)'};">
+                                    ${pg.availableRooms}/${pg.totalRooms} rooms
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background:var(--gray-light);padding:18px;border-radius:var(--radius);margin:15px 0;border-left:4px solid var(--primary);">
+                            <div style="font-size:0.8rem;color:var(--gray);text-transform:uppercase;margin-bottom:5px;font-weight:600;">Starting from</div>
+                            <div style="font-size:2.2rem;font-weight:800;color:var(--primary);font-family:'Georgia',serif;">₹${pg.pricing?.doubleSharing || 'N/A'}<span style="font-size:0.9rem;color:var(--gray);font-weight:400;">/month</span></div>
+                        </div>
+
+                        ${isLimited || pg.isMasked ? `
+                            <div style="background:var(--gradient-red);padding:18px;border-radius:var(--radius);margin-top:15px;text-align:center;color:white;">
+                                <p style="font-weight:700;margin-bottom:12px;">🔒 Subscribe to see contact details & directions</p>
+                                <a href="payment.html" class="btn btn-secondary btn-sm" style="background:white;color:var(--primary);">🔒 Subscribe for ₹299 to Unlock</a>
+                            </div>
+                        ` : `
+                            <button class="direction-btn" onclick="getDirections(${pg.location?.latitude}, ${pg.location?.longitude})" style="width:100%;">
+                                <i class="fas fa-directions"></i> Get Directions
+                            </button>
+                        `}
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="pg-detail-section">
+                    <h2><i class="fas fa-info-circle"></i> About This PG</h2>
+                    <p style="color:var(--text);line-height:1.8;">${pg.description || 'No description available.'}</p>
+                </div>
+
+                <!-- Pricing -->
+                <div class="pg-detail-section">
+                    <h2><i class="fas fa-tag"></i> Room Pricing</h2>
+                    <div class="pricing-grid">
+                        ${pg.pricing?.singleRoom ? `<div class="pricing-item"><div class="type">Single Room</div><div class="price">₹${pg.pricing.singleRoom}<span style="font-size:0.8rem;color:var(--gray);">/mo</span></div></div>` : ''}
+                        ${pg.pricing?.doubleSharing ? `<div class="pricing-item"><div class="type">Double Sharing</div><div class="price">₹${pg.pricing.doubleSharing}<span style="font-size:0.8rem;color:var(--gray);">/mo</span></div></div>` : ''}
+                        ${pg.pricing?.tripleSharing ? `<div class="pricing-item"><div class="type">Triple Sharing</div><div class="price">₹${pg.pricing.tripleSharing}<span style="font-size:0.8rem;color:var(--gray);">/mo</span></div></div>` : ''}
+                        ${pg.pricing?.fourSharing ? `<div class="pricing-item"><div class="type">Four Sharing</div><div class="price">₹${pg.pricing.fourSharing}<span style="font-size:0.8rem;color:var(--gray);">/mo</span></div></div>` : ''}
+                    </div>
+                </div>
+
+                <!-- Amenities -->
+                <div class="pg-detail-section">
+                    <h2><i class="fas fa-concierge-bell"></i> Amenities & Facilities</h2>
+                    <div class="amenities-grid">
+                        ${(pg.amenities || []).map(a => `
+                            <div class="amenity-item">
+                                <span class="icon">${amenityIcons[a] || '✓'}</span>
+                                ${a}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Owner Contact -->
+                <div class="pg-detail-section">
+                    <h2><i class="fas fa-phone-alt"></i> Contact Owner</h2>
+                    ${isLimited || pg.isMasked ? `
+                        <div class="paywall-overlay" style="position:relative;min-height:150px;">
+                            <div class="blurred-info">
+                                <p><strong>Owner:</strong> Rahul Kumar</p>
+                                <p><strong>Phone:</strong> +91 98765 43210</p>
+                                <p><strong>Email:</strong> owner@example.com</p>
+                            </div>
+                            <div class="paywall-message">
+                                <h3>🔒 Unlock Contact Details</h3>
+                                <p>Subscribe to view owner contact information</p>
+                                <a href="payment.html" class="btn btn-secondary btn-sm" style="background:white;color:var(--primary);">🔒 Subscribe for ₹299 to Unlock</a>
+                            </div>
+                        </div>
+                    ` : `
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;">
+                            <div style="padding:18px;background:var(--gray-light);border-radius:var(--radius);border-left:4px solid var(--primary);">
+                                <div style="color:var(--gray);font-size:0.8rem;text-transform:uppercase;font-weight:600;">Owner Name</div>
+                                <div style="font-weight:700;font-size:1.1rem;color:var(--secondary);margin-top:5px;">${pg.owner?.name || 'N/A'}</div>
+                            </div>
+                            <div style="padding:18px;background:var(--gray-light);border-radius:var(--radius);border-left:4px solid var(--primary);">
+                                <div style="color:var(--gray);font-size:0.8rem;text-transform:uppercase;font-weight:600;">Phone Number</div>
+                                <div style="font-weight:700;font-size:1.1rem;margin-top:5px;">
+                                    <a href="tel:${pg.owner?.phone}" style="color:var(--primary);">${pg.owner?.phone || 'N/A'}</a>
+                                </div>
+                            </div>
+                            <div style="padding:18px;background:var(--gray-light);border-radius:var(--radius);border-left:4px solid var(--primary);">
+                                <div style="color:var(--gray);font-size:0.8rem;text-transform:uppercase;font-weight:600;">Email</div>
+                                <div style="font-weight:700;font-size:1rem;margin-top:5px;">
+                                    <a href="mailto:${pg.owner?.email}" style="color:var(--primary);">${pg.owner?.email || 'N/A'}</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;">
+                            <a href="tel:${pg.owner?.phone}" class="btn btn-success">
+                                <i class="fas fa-phone"></i> Call Now
+                            </a>
+                            <a href="https://wa.me/91${pg.owner?.phone?.replace(/\D/g,'')}" target="_blank" class="btn btn-primary" style="background:#25D366;border-color:#25D366;">
+                                <i class="fab fa-whatsapp"></i> WhatsApp
+                            </a>
+                        </div>
+                    `}
+                </div>
+
+                <!-- Location & Map -->
+                <div class="pg-detail-section">
+                    <h2><i class="fas fa-map-marked-alt"></i> Location & Directions</h2>
+                    ${!(isLimited || pg.isMasked) ? `
+                        <p style="margin-bottom:15px;color:var(--text);font-size:1.05rem;">
+                            <i class="fas fa-map-marker-alt" style="color:var(--primary);"></i>
+                            <strong>${pg.address?.street || ''}, ${pg.address?.area || ''}, ${pg.address?.city || ''} - ${pg.address?.pincode || ''}</strong>
+                        </p>
+                        <div id="map" class="map-container"></div>
+                        <button class="direction-btn" onclick="getDirections(${pg.location?.latitude}, ${pg.location?.longitude})">
+                            <i class="fas fa-directions"></i> Open in Google Maps
+                        </button>
+                    ` : `
+                        <div class="paywall-overlay" style="position:relative;min-height:300px;">
+                            <div class="blurred-info">
+                                <div style="height:300px;background:var(--gray-light);border-radius:var(--radius);"></div>
+                            </div>
+                            <div class="paywall-message">
+                                <h3>🔒 Unlock Map & Directions</h3>
+                                <p>Subscribe to see exact location</p>
+                                <a href="payment.html" class="btn btn-secondary btn-sm" style="background:white;color:var(--primary);">🔒 Subscribe for ₹299 to Unlock</a>
+                            </div>
+                        </div>
+                    `}
+                </div>
+
+                ${!isLimited && pg.rules && pg.rules.length > 0 ? `
+                    <div class="pg-detail-section">
+                        <h2><i class="fas fa-clipboard-list"></i> House Rules</h2>
+                        <ul style="list-style:none;">
+                            ${pg.rules.map(r => `<li style="padding:10px 0;border-bottom:1px solid var(--gray-light);color:var(--text);"><i class="fas fa-check-circle" style="color:var(--success);margin-right:10px;"></i>${r}</li>`).join('')}
+                        </ul>
+                    </div>
+                ` : ''}
+
+                ${!isLimited && pg.nearbyPlaces && pg.nearbyPlaces.length > 0 ? `
+                    <div class="pg-detail-section">
+                        <h2><i class="fas fa-map-signs"></i> Nearby Places</h2>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+                            ${pg.nearbyPlaces.map(p => `
+                                <div style="padding:15px;background:var(--gray-light);border-radius:var(--radius);display:flex;align-items:center;gap:12px;border-left:3px solid var(--primary);">
+                                    <span style="font-size:1.8rem;">${p.type === 'college' ? '🏫' : p.type === 'hospital' ? '🏥' : p.type === 'bus_stop' ? '🚌' : p.type === 'railway' ? '🚂' : p.type === 'market' ? '🛒' : p.type === 'restaurant' ? '🍽️' : '🏧'}</span>
+                                    <div>
+                                        <div style="font-weight:700;font-size:0.95rem;color:var(--secondary);">${p.name}</div>
+                                        <div style="color:var(--gray);font-size:0.85rem;font-weight:600;">${p.distance}</div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+
+                <!-- Reviews -->
+                <div class="pg-detail-section">
+                    <h2><i class="fas fa-star"></i> Student Reviews</h2>
+                    ${!isLimited ? `
+                        <form onsubmit="submitReview(event)" style="margin-bottom:30px;padding:25px;background:var(--gray-light);border-radius:var(--radius);border-left:4px solid var(--primary);">
+                            <h4 style="margin-bottom:15px;color:var(--secondary);font-family:'Georgia',serif;">Write Your Review</h4>
+                            <div style="margin-bottom:15px;">
+                                <label style="display:block;margin-bottom:8px;font-weight:600;">Your Rating</label>
+                                <select id="reviewRating" required style="padding:10px;border:2px solid var(--gray-medium);border-radius:var(--radius-sm);">
+                                    <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                                    <option value="4">⭐⭐⭐⭐ Good</option>
+                                    <option value="3">⭐⭐⭐ Average</option>
+                                    <option value="2">⭐⭐ Poor</option>
+                                    <option value="1">⭐ Terrible</option>
+                                </select>
+                            </div>
+                            <textarea id="reviewComment" rows="3" placeholder="Share your experience..." style="width:100%;padding:12px;border:2px solid var(--gray-medium);border-radius:var(--radius-sm);resize:vertical;font-family:inherit;"></textarea>
+                            <button type="submit" class="btn btn-primary btn-sm" style="margin-top:12px;">Submit Review</button>
+                        </form>
+                    ` : ''}
+                    <div id="reviewsList">
+                        ${pg.reviews && pg.reviews.length > 0 ? pg.reviews.map(r => `
+                            <div class="review-item">
+                                <div class="review-header">
+                                    <span class="review-user">${r.user?.fullName || 'Anonymous'} ${r.user?.department ? `<span style="color:var(--gray);font-weight:400;font-size:0.85rem;">(${r.user.department})</span>` : ''}</span>
+                                    <span class="review-date">${new Date(r.createdAt).toLocaleDateString('en-IN')}</span>
+                                </div>
+                                <div class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
+                                <p class="review-comment">${r.comment || ''}</p>
+                            </div>
+                        `).join('') : '<p style="color:var(--gray);padding:30px 0;text-align:center;">No reviews yet. Be the first to review!</p>'}
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('pgDetailContainer').innerHTML = html;
+
+            if (!isLimited && pg.location) {
+                setTimeout(() => initMap(pg.location.latitude, pg.location.longitude, pg.name), 100);
+            }
+        }
+
+        function initMap(lat, lng, name) {
+            const map = L.map('map').setView([lat, lng], 15);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            L.marker([lat, lng]).addTo(map)
+                .bindPopup(`<strong>${name}</strong>`).openPopup();
+
+            L.marker([11.7480, 75.4890], {
+                icon: L.divIcon({ className: 'college-marker', html: '🏫', iconSize: [30, 30] })
+            }).addTo(map).bindPopup('<strong>CET Thalassery</strong>');
+        }
+
+        function getDirections(lat, lng) {
+            window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`, '_blank');
+        }
+
+        async function submitReview(e) {
+            e.preventDefault();
+            const token = localStorage.getItem('token');
+            if (!token) return showToast('Please login', 'warning');
+
+            try {
+                const res = await fetch(`${API_URL}/pg/${pgId}/review`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({
+                        rating: document.getElementById('reviewRating').value,
+                        comment: document.getElementById('reviewComment').value
+                    })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showToast('Review submitted!', 'success');
+                    loadPGDetails();
+                } else {
+                    showToast(data.message, 'error');
+                }
+            } catch (error) {
+                showToast('Error submitting review', 'error');
+            }
+        }
+
+        loadPGDetails();
+        checkAuthState();
+    </script>
+</body>
+</html>

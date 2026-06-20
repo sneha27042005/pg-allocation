@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subscribe - CET Thalassery PG Finder</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+    <!-- Top Header -->
+    <div class="top-header">
+        <div class="top-header-container">
+            <div class="logo-section">
+                <img src="images/coetlogo.png" alt="CET" class="logo-img">
+                <div class="logo-text">
+                    <h1>COLLEGE OF ENGINEERING THALASSERY</h1>
+                    <div class="subtitle1">ISO Certified Institution with NBA Accredited Programmes*</div>
+                    <div class="subtitle2">Government Cost Sharing Engineering College Under CAPE</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-hamburger" onclick="toggleMenu()">
+                <span></span><span></span><span></span>
+            </div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">HOME</a></li>
+                <li><a href="dashboard.html">BROWSE PGs</a></li>
+                <li><a href="payment.html" class="active">SUBSCRIBE</a></li>
+                <li id="navLogout" style="display:none;"><a href="#" onclick="logout()">LOGOUT</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Page Banner -->
+    <section class="page-banner">
+        <div class="banner-content">
+            <h1 class="banner-title">Subscription Plan</h1>
+            <div class="breadcrumb">
+                <a href="index.html">Home</a>
+                <span class="separator">▸</span>
+                <span class="current">Subscribe</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="payment-container">
+        <div class="payment-card">
+            <div class="icon">🔑</div>
+            <h2>Unlock Full Access</h2>
+            <p class="description">
+                Get complete access to all PG details including owner contact information,
+                exact location, directions, and the ability to review PGs.
+            </p>
+
+            <div class="price-display">
+                <span class="currency">₹</span>199
+                <div class="period">One-time payment • Valid for 1 year</div>
+            </div>
+
+            <ul class="features-list">
+                <li><span class="check">✓</span> View owner phone number & email</li>
+                <li><span class="check">✓</span> Get exact location on Google Maps</li>
+                <li><span class="check">✓</span> Get directions to any PG</li>
+                <li><span class="check">✓</span> View all room pricing details</li>
+                <li><span class="check">✓</span> Read & write reviews</li>
+                <li><span class="check">✓</span> Save favorite PGs</li>
+                <li><span class="check">✓</span> View PG rules & nearby places</li>
+                <li><span class="check">✓</span> 1 year unlimited access</li>
+            </ul>
+
+            <button class="btn btn-primary btn-block btn-lg" id="payRazorpayBtn" onclick="payWithRazorpay()" style="margin-bottom:10px;">
+                <i class="fas fa-lock"></i> Pay ₹199 with Razorpay
+            </button>
+
+            <button class="btn btn-success btn-block btn-lg" id="paySimulateBtn" onclick="simulatePayment()">
+                <i class="fas fa-bolt"></i> Quick Pay (Demo Mode)
+            </button>
+
+            <p style="margin-top:15px; font-size:0.85rem; color:var(--gray);">
+                <i class="fas fa-shield-alt" style="color:var(--success);"></i> 100% Secure Payment. Your data is safe.
+            </p>
+        </div>
+
+        <div id="alreadyPaid" style="display:none;">
+            <div class="payment-card">
+                <div class="icon">✅</div>
+                <h2>You're All Set!</h2>
+                <p class="description">Your subscription is active. You have full access to all PG details.</p>
+                <p id="expiryDate" style="color:var(--gray); margin-bottom:20px; font-weight:600;"></p>
+                <a href="dashboard.html" class="btn btn-primary btn-lg">
+                    <i class="fas fa-search"></i> Browse PGs Now
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-bottom" style="border:none; padding-top:30px;">
+            <p>&copy; 2024 PG Finder - College of Engineering Thalassery</p>
+        </div>
+    </footer>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+
+        function checkPaymentStatus() {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (!localStorage.getItem('token')) {
+                showToast('Please login first', 'warning');
+                setTimeout(() => window.location.href = 'login.html', 1500);
+                return;
+            }
+
+            if (user.isPaid) {
+                document.querySelector('.payment-card').style.display = 'none';
+                document.getElementById('alreadyPaid').style.display = 'block';
+                if (user.subscriptionExpiry) {
+                    document.getElementById('expiryDate').textContent =
+                        `Subscription valid till: ${new Date(user.subscriptionExpiry).toLocaleDateString('en-IN')}`;
+                }
+            }
+        }
+
+        async function payWithRazorpay() {
+            const token = localStorage.getItem('token');
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+            try {
+                const res = await fetch(`${API_URL}/payment/create-order`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    showToast('Error creating order. Using demo mode.', 'warning');
+                    return;
+                }
+
+                const options = {
+                    key: data.keyId,
+                    amount: data.amount,
+                    currency: data.currency,
+                    name: 'CET Thalassery PG Finder',
+                    description: 'Subscription Fee - 1 Year Access',
+                    order_id: data.orderId,
+                    handler: async function(response) {
+                        const verifyRes = await fetch(`${API_URL}/payment/verify`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify(response)
+                        });
+
+                        const verifyData = await verifyRes.json();
+
+                        if (verifyData.success) {
+                            user.isPaid = true;
+                            user.subscriptionExpiry = verifyData.subscriptionExpiry;
+                            localStorage.setItem('user', JSON.stringify(user));
+                            showToast('Payment successful! 🎉', 'success');
+                            setTimeout(() => window.location.href = 'dashboard.html', 2000);
+                        } else {
+                            showToast('Payment verification failed', 'error');
+                        }
+                    },
+                    prefill: {
+                        name: user.fullName,
+                        email: user.email,
+                        contact: user.phone
+                    },
+                    theme: { color: '#C8102E' }
+                };
+
+                const rzp = new Razorpay(options);
+                rzp.open();
+            } catch (error) {
+                showToast('Payment service unavailable. Try demo mode.', 'error');
+            }
+        }
+
+        async function simulatePayment() {
+            const token = localStorage.getItem('token');
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+            const btn = document.getElementById('paySimulateBtn');
+            btn.innerHTML = '<div class="spinner" style="width:20px;height:20px;border-width:2px;"></div> Processing...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`${API_URL}/payment/simulate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    user.isPaid = true;
+                    user.subscriptionExpiry = data.subscriptionExpiry;
+                    localStorage.setItem('user', JSON.stringify(user));
+                    showToast('Payment successful! Redirecting... 🎉', 'success');
+                    setTimeout(() => window.location.href = 'dashboard.html', 2000);
+                } else {
+                    showToast(data.message || 'Payment failed', 'error');
+                }
+            } catch (error) {
+                showToast('Error processing payment', 'error');
+            }
+
+            btn.innerHTML = '<i class="fas fa-bolt"></i> Quick Pay (Demo Mode)';
+            btn.disabled = false;
+        }
+
+        checkPaymentStatus();
+        checkAuthState();
+    </script>
+</body>
+</html>

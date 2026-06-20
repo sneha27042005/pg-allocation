@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - CET Thalassery PG Finder</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <img src="images/coetlogo.png" alt="CET">
+            </div>
+            <h2>Welcome Back!</h2>
+            <p class="subtitle">Login to access PG accommodations at CET Thalassery</p>
+
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label><i class="fas fa-envelope" style="color:var(--primary);"></i> Email <span class="required">*</span></label>
+                    <input type="email" id="email" placeholder="Enter your email" required>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-lock" style="color:var(--primary);"></i> Password <span class="required">*</span></label>
+                    <input type="password" id="password" placeholder="Enter your password" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+            </form>
+
+            <div class="auth-link">
+                Don't have an account? <a href="register.html">Register here</a>
+            </div>
+
+            <div style="margin-top:20px; padding:15px; background:var(--gray-light); border-radius:var(--radius-sm); font-size:0.85rem; border-left:4px solid var(--primary);">
+                <strong style="color:var(--secondary);">Demo Accounts</strong> <span style="color:var(--gray);font-size:0.75rem;">(click to fill)</span><br>
+                <div style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
+
+                    <a href="#" onclick="fillDemo('student@test.com','student123');return false" style="color:var(--secondary);text-decoration:none;padding:6px 8px;border-radius:4px;transition:background 0.2s;" onmouseover="this.style.background='rgba(200,16,46,0.08)'" onmouseout="this.style.background='transparent'">
+                        <i class="fas fa-user-graduate" style="color:var(--accent);width:16px;"></i> <strong>Free Student:</strong> student@test.com / student123
+                    </a>
+                    <a href="#" onclick="fillDemo('paid@test.com','paid123');return false" style="color:var(--secondary);text-decoration:none;padding:6px 8px;border-radius:4px;transition:background 0.2s;" onmouseover="this.style.background='rgba(200,16,46,0.08)'" onmouseout="this.style.background='transparent'">
+                        <i class="fas fa-star" style="color:var(--success);width:16px;"></i> <strong>Paid Student:</strong> paid@test.com / paid123
+                    </a>
+                </div>
+
+            </div>
+
+            <div style="text-align:center; margin-top:20px;">
+                <a href="index.html" style="color:var(--gray); font-size:0.9rem;">← Back to Home</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+
+        function fillDemo(email, password) {
+            document.getElementById('email').value = email;
+            document.getElementById('password').value = password;
+            showToast('Credentials filled — click Login', 'success');
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            btn.innerHTML = '<div class="spinner" style="width:20px;height:20px;border-width:2px;"></div> Logging in...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: document.getElementById('email').value,
+                        password: document.getElementById('password').value
+                    })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    if (data.role !== 'student') {
+                        showToast('Access denied. Only students can login here.', 'error');
+                        btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Login';
+                        btn.disabled = false;
+                        return;
+                    }
+
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data));
+                    showToast('Login successful!', 'success');
+
+                    setTimeout(() => {
+                        if (!data.isPaid) {
+                            window.location.href = 'payment.html';
+                        } else {
+                            window.location.href = 'dashboard.html';
+                        }
+                    }, 1000);
+                } else {
+                    showToast(data.message || 'Login failed', 'error');
+                }
+            } catch (error) {
+                showToast('Connection error. Is the server running?', 'error');
+            }
+
+            btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Login';
+            btn.disabled = false;
+        }
+    </script>
+</body>
+</html>

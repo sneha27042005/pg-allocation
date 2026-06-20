@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PG Owner Registration | CET Thalassery PG Finder</title>
+    <meta name="description" content="Register as a PG Owner to list and manage your property.">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body>
+
+    <!-- Auth Container -->
+    <div class="auth-container">
+        
+        <!-- Background graphics -->
+        <div class="auth-bg-graphic graphic-1"></div>
+        <div class="auth-bg-graphic graphic-2"></div>
+        <div class="auth-bg-graphic graphic-3"></div>
+
+        <div class="auth-card" style="max-width: 500px;">
+            <div class="auth-header">
+                <img src="images/coetlogo.png" alt="CET Logo" class="auth-logo">
+                <h2>Owner Registration</h2>
+                <p>Register to list your PG for CET Thalassery students</p>
+                <div style="background:var(--warning); color:#856404; padding:10px; border-radius:6px; font-size:0.85rem; margin-top:10px; font-weight:600; text-align:left;">
+                    <i class="fas fa-info-circle"></i> Note: Your account will require administrator approval before you can log in and manage your listing.
+                </div>
+            </div>
+
+            <form id="ownerRegisterForm" onsubmit="handleOwnerRegister(event)">
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-user input-icon"></i>
+                        <input type="text" id="fullName" placeholder="Enter your full name" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" id="email" placeholder="owner@example.com" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-phone input-icon"></i>
+                        <input type="tel" id="phone" placeholder="+91 98765 43210" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="password" placeholder="Create a strong password" required minlength="6">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full" id="registerBtn">
+                    Submit Registration
+                </button>
+            </form>
+
+            <div class="auth-links">
+                <p>Already an approved owner? <a href="owner-login.html">Login here</a></p>
+                <p style="margin-top: 15px;"><a href="index.html" style="color: var(--gray);"><i class="fas fa-arrow-left"></i> Back to Home</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+
+        async function handleOwnerRegister(e) {
+            e.preventDefault();
+            const btn = document.getElementById('registerBtn');
+            btn.innerHTML = '<div class="spinner" style="width:18px;height:18px;border-width:3px;margin:0 auto;"></div>';
+            btn.disabled = true;
+
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const res = await fetch(`${API_URL}/auth/owner/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ fullName, email, phone, password })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    showToast(data.message, 'success');
+                    document.getElementById('ownerRegisterForm').reset();
+                    // Wait a bit, then redirect to login
+                    setTimeout(() => {
+                        window.location.href = 'owner-login.html';
+                    }, 4000);
+                } else {
+                    showToast(data.message || 'Registration failed', 'error');
+                    btn.innerHTML = 'Submit Registration';
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                showToast('Connection error. Is the server running?', 'error');
+                btn.innerHTML = 'Submit Registration';
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

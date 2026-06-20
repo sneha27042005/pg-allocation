@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - CET Thalassery PG Finder</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body>
+    <!-- Top Header -->
+    <div class="top-header">
+        <div class="top-header-container">
+            <div class="logo-section">
+                <img src="images/coetlogo.png" alt="CET" class="logo-img">
+                <div class="logo-text">
+                    <h1>COLLEGE OF ENGINEERING THALASSERY <span style="background:var(--danger);color:white;padding:3px 10px;border-radius:4px;font-size:0.7rem;margin-left:5px;">ADMIN</span></h1>
+                    <div class="subtitle1">Administrative Panel - PG Management System</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-hamburger" onclick="toggleMenu()">
+                <span></span><span></span><span></span>
+            </div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">HOME</a></li>
+                <li><a href="dashboard.html">BROWSE PGs</a></li>
+                <li><a href="admin.html" class="active">PG MANAGEMENT</a></li>
+                <li><a href="admin-dashboard.html">OWNER MANAGEMENT</a></li>
+                <li><a href="#" onclick="logout()">LOGOUT</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Page Banner -->
+    <section class="page-banner" style="height:280px;">
+        <div class="banner-content">
+            <h1 class="banner-title">Admin Dashboard</h1>
+            <div class="breadcrumb">
+                <a href="index.html">Home</a>
+                <span class="separator">▸</span>
+                <span class="current">Admin Panel</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="admin-container">
+        <h1>Manage Your PG Listings</h1>
+        <p style="color:var(--gray);margin-bottom:30px;">View statistics and manage all PGs in the system</p>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="fas fa-building"></i></div>
+                <div class="stat-info"><h3 id="statTotalPG">-</h3><p>Total PGs</p></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="fas fa-users"></i></div>
+                <div class="stat-info"><h3 id="statTotalUsers">-</h3><p>Total Students</p></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon purple"><i class="fas fa-credit-card"></i></div>
+                <div class="stat-info"><h3 id="statPaidUsers">-</h3><p>Paid Users</p></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon orange"><i class="fas fa-rupee-sign"></i></div>
+                <div class="stat-info"><h3 id="statRevenue">-</h3><p>Total Revenue</p></div>
+            </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:15px;">
+            <h2 style="color:var(--secondary);font-family:'Georgia',serif;">Manage PGs</h2>
+            <button class="btn btn-primary" onclick="showAddPGForm()">
+                <i class="fas fa-plus"></i> Add New PG
+            </button>
+        </div>
+
+        <div style="overflow-x:auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Area</th>
+                        <th>Gender</th>
+                        <th>Price</th>
+                        <th>Rooms</th>
+                        <th>Rating</th>
+                        <th>Verified</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="pgTableBody">
+                    <tr><td colspan="8" style="text-align:center;padding:30px;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Add PG Modal -->
+    <div class="modal-overlay" id="addPGModal">
+        <div class="modal">
+            <h2><i class="fas fa-plus-circle" style="color:var(--primary);"></i> Add New PG</h2>
+            <form id="addPGForm" onsubmit="handleAddPG(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>PG Name <span class="required">*</span></label>
+                        <input type="text" id="pgName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Gender <span class="required">*</span></label>
+                        <select id="pgGender" required>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="unisex">Unisex</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Description <span class="required">*</span></label>
+                    <textarea id="pgDescription" rows="3" required></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Street Address <span class="required">*</span></label>
+                        <input type="text" id="pgStreet" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Area <span class="required">*</span></label>
+                        <input type="text" id="pgArea" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Pincode <span class="required">*</span></label>
+                        <input type="text" id="pgPincode" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Distance from College <span class="required">*</span></label>
+                        <input type="text" id="pgDistance" placeholder="e.g. 500m" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Latitude <span class="required">*</span></label>
+                        <input type="number" step="any" id="pgLat" placeholder="11.7480" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Longitude <span class="required">*</span></label>
+                        <input type="number" step="any" id="pgLng" placeholder="75.4890" required>
+                    </div>
+                </div>
+
+                <h4 style="margin:15px 0 10px;color:var(--secondary);">Owner Details</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Owner Name <span class="required">*</span></label>
+                        <input type="text" id="ownerName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Owner Phone <span class="required">*</span></label>
+                        <input type="tel" id="ownerPhone" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Owner Email</label>
+                    <input type="email" id="ownerEmail">
+                </div>
+
+                <h4 style="margin:15px 0 10px;color:var(--secondary);">Pricing (₹/month)</h4>
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+                    <div class="form-group"><label>Single</label><input type="number" id="priceSingle" value="0"></div>
+                    <div class="form-group"><label>Double</label><input type="number" id="priceDouble" value="0"></div>
+                    <div class="form-group"><label>Triple</label><input type="number" id="priceTriple" value="0"></div>
+                    <div class="form-group"><label>Four</label><input type="number" id="priceFour" value="0"></div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Total Rooms <span class="required">*</span></label>
+                        <input type="number" id="pgTotalRooms" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Available Rooms <span class="required">*</span></label>
+                        <input type="number" id="pgAvailRooms" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Image URLs (comma separated)</label>
+                    <input type="text" id="pgImages" placeholder="https://image1.jpg, https://image2.jpg">
+                </div>
+
+                <h4 style="margin:15px 0 10px;color:var(--secondary);">Amenities</h4>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;">
+                    ${['WiFi','AC','Parking','Laundry','Food','Hot Water','TV','Gym','Power Backup','Security','CCTV','Cleaning','Fridge','Washing Machine','Study Room','Attached Bathroom'].map(a =>
+                        `<label style="display:flex;align-items:center;gap:5px;padding:8px 14px;background:var(--gray-light);border:1px solid var(--gray-medium);border-radius:4px;cursor:pointer;font-size:0.85rem;font-weight:600;">
+                            <input type="checkbox" value="${a}" class="amenity-cb"> ${a}
+                        </label>`
+                    ).join('')}
+                </div>
+
+                <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add PG</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+
+        function checkAdmin() {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (user.role !== 'admin') {
+                showToast('Admin access required', 'error');
+                setTimeout(() => window.location.href = 'login.html', 1500);
+            }
+        }
+
+        async function loadStats() {
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch(`${API_URL}/pg/admin/stats`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                document.getElementById('statTotalPG').textContent = data.totalPGs;
+                document.getElementById('statTotalUsers').textContent = data.totalUsers;
+                document.getElementById('statPaidUsers').textContent = data.paidUsers;
+                document.getElementById('statRevenue').textContent = `₹${data.totalRevenue}`;
+            } catch (e) { console.error(e); }
+        }
+
+        async function loadPGs() {
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch(`${API_URL}/pg?limit=100`, {
+                    headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+                });
+                const data = await res.json();
+                const tbody = document.getElementById('pgTableBody');
+
+                if (data.pgs.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;">No PGs found</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = data.pgs.map(pg => `
+                    <tr>
+                        <td><strong style="color:var(--secondary);">${pg.name}</strong></td>
+                        <td>${pg.address?.area || '-'}</td>
+                        <td><span style="text-transform:capitalize;font-weight:600;">${pg.gender}</span></td>
+                        <td><strong style="color:var(--primary);">₹${pg.pricing?.doubleSharing || '-'}</strong></td>
+                        <td>${pg.availableRooms}/${pg.totalRooms}</td>
+                        <td><span style="color:var(--warning);">★</span> ${(pg.averageRating || 0).toFixed(1)}</td>
+                        <td>${pg.isVerified ? '✅' : '❌'}</td>
+                        <td>
+                            <button class="btn btn-danger btn-sm" onclick="deletePG('${pg._id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (e) { console.error(e); }
+        }
+
+        function showAddPGForm() { document.getElementById('addPGModal').classList.add('active'); }
+        function closeModal() { document.getElementById('addPGModal').classList.remove('active'); }
+
+        async function handleAddPG(e) {
+            e.preventDefault();
+            const token = localStorage.getItem('token');
+            const amenities = [...document.querySelectorAll('.amenity-cb:checked')].map(cb => cb.value);
+            const images = document.getElementById('pgImages').value.split(',').map(s => s.trim()).filter(Boolean);
+
+            const pgData = {
+                name: document.getElementById('pgName').value,
+                description: document.getElementById('pgDescription').value,
+                gender: document.getElementById('pgGender').value,
+                // Flat address fields matching PostgreSQL schema
+                street: document.getElementById('pgStreet').value,
+                area: document.getElementById('pgArea').value,
+                city: 'Thalassery',
+                district: 'Kannur',
+                state: 'Kerala',
+                pincode: document.getElementById('pgPincode').value,
+                latitude: parseFloat(document.getElementById('pgLat').value),
+                longitude: parseFloat(document.getElementById('pgLng').value),
+                owner_name: document.getElementById('ownerName').value,
+                contact_number: document.getElementById('ownerPhone').value,
+                owner_email: document.getElementById('ownerEmail').value,
+                price_single: parseInt(document.getElementById('priceSingle').value) || 0,
+                price_double: parseInt(document.getElementById('priceDouble').value) || 0,
+                price_triple: parseInt(document.getElementById('priceTriple').value) || 0,
+                price_four: parseInt(document.getElementById('priceFour').value) || 0,
+                total_capacity: parseInt(document.getElementById('pgTotalRooms').value),
+                vacant_space: parseInt(document.getElementById('pgAvailRooms').value),
+                distance: document.getElementById('pgDistance').value,
+                is_verified: true,
+                amenities,
+                images,
+            };
+
+            try {
+                const res = await fetch(`${API_URL}/pg`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify(pgData)
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showToast('PG added successfully!', 'success');
+                    closeModal();
+                    document.getElementById('addPGForm').reset();
+                    loadPGs();
+                    loadStats();
+                } else {
+                    showToast(data.message || 'Error adding PG', 'error');
+                }
+            } catch (error) {
+                showToast('Error adding PG', 'error');
+            }
+        }
+
+        async function deletePG(id) {
+            if (!confirm('Delete this PG?')) return;
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch(`${API_URL}/pg/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    showToast('PG deleted', 'success');
+                    loadPGs(); loadStats();
+                }
+            } catch (e) { showToast('Error', 'error'); }
+        }
+
+        document.getElementById('addPGModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('addPGModal')) closeModal();
+        });
+
+        checkAdmin();
+        checkAuthState();
+        loadStats();
+        loadPGs();
+    </script>
+</body>
+</html>

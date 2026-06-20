@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Management — Admin Dashboard | CET Thalassery PG Finder</title>
+    <meta name="description" content="Admin panel for managing PG owner accounts on CET Thalassery PG Finder.">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        /* ── Admin Dashboard Specific Styles ──────────────────── */
+        .admin-dash-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: calc(100vh - 200px);
+            gap: 0;
+        }
+
+        /* Sidebar */
+        .admin-sidebar {
+            background: var(--secondary);
+            padding: 30px 0;
+            position: sticky;
+            top: 60px;
+            height: calc(100vh - 60px);
+            overflow-y: auto;
+        }
+        .sidebar-header {
+            padding: 0 25px 25px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+        .sidebar-header h3 {
+            color: white;
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.7;
+        }
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 25px;
+            color: rgba(255,255,255,0.75);
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+        .sidebar-nav a:hover,
+        .sidebar-nav a.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left-color: var(--primary);
+        }
+        .sidebar-nav a i { width: 18px; text-align: center; }
+        .sidebar-badge {
+            margin-left: auto;
+            background: var(--primary);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        /* Main content */
+        .admin-main {
+            background: #f4f6f9;
+            padding: 35px;
+        }
+
+        /* Section panels */
+        .panel {
+            display: none;
+        }
+        .panel.active { display: block; }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .panel-header h2 {
+            font-size: 1.7rem;
+            color: var(--secondary);
+            font-family: 'Georgia', serif;
+        }
+        .panel-header p { color: var(--gray); margin-top: 4px; font-size: 0.9rem; }
+
+        /* Cards */
+        .content-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            margin-bottom: 25px;
+            border-top: 4px solid var(--primary);
+        }
+        .content-card h3 {
+            font-size: 1.1rem;
+            color: var(--secondary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Georgia', serif;
+        }
+        .content-card h3 i { color: var(--primary); }
+
+        /* Owner creation form */
+        .create-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+        .create-form .full-width { grid-column: 1 / -1; }
+        .create-form .form-group { margin-bottom: 0; }
+
+        /* Owners table */
+        .owners-table-wrap { overflow-x: auto; }
+        .owners-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .owners-table th {
+            background: #f8f9fa;
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--gray);
+            border-bottom: 2px solid var(--gray-medium);
+        }
+        .owners-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--gray-medium);
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+        .owners-table tr:hover td { background: #fafbfc; }
+
+        /* Status badges */
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .badge-approved  { background: rgba(40,167,69,0.12); color: #1a7a32; }
+        .badge-pending   { background: rgba(255,193,7,0.18); color: #856404; }
+        .badge-rejected  { background: rgba(220,53,69,0.12); color: #b02a37; }
+
+        /* Quick stat mini-cards */
+        .mini-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+        .mini-stat {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: transform 0.2s ease;
+        }
+        .mini-stat:hover { transform: translateY(-3px); }
+        .mini-stat .num {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+            font-family: 'Georgia', serif;
+        }
+        .mini-stat .lbl {
+            font-size: 0.8rem;
+            color: var(--gray);
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        /* Approve/reject buttons */
+        .action-btns { display: flex; gap: 8px; }
+        .btn-approve {
+            background: rgba(40,167,69,0.1);
+            color: #1a7a32;
+            border: 1px solid rgba(40,167,69,0.3);
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-approve:hover { background: var(--success); color: white; }
+        .btn-reject {
+            background: rgba(220,53,69,0.1);
+            color: #b02a37;
+            border: 1px solid rgba(220,53,69,0.3);
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-reject:hover { background: var(--danger); color: white; }
+
+        /* Pending alert banner */
+        .pending-banner {
+            background: linear-gradient(135deg, #fff3cd, #ffeeba);
+            border: 1px solid #ffc107;
+            border-left: 4px solid #ffc107;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            color: #856404;
+        }
+        .pending-banner.hidden { display: none; }
+
+        /* Empty state */
+        .empty-row td {
+            text-align: center;
+            padding: 40px !important;
+            color: var(--gray);
+        }
+
+        @media (max-width: 900px) {
+            .admin-dash-layout { grid-template-columns: 1fr; }
+            .admin-sidebar { position: static; height: auto; }
+            .create-form { grid-template-columns: 1fr; }
+            .admin-main { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Header -->
+    <div class="top-header">
+        <div class="top-header-container">
+            <div class="logo-section">
+                <img src="images/coetlogo.png" alt="CET Logo" class="logo-img">
+                <div class="logo-text">
+                    <h1>COLLEGE OF ENGINEERING THALASSERY
+                        <span style="background:var(--danger);color:white;padding:3px 10px;border-radius:4px;font-size:0.65rem;margin-left:8px;vertical-align:middle;">ADMIN</span>
+                    </h1>
+                    <div class="subtitle1">Owner Management Panel — PG Finder System</div>
+                </div>
+            </div>
+            <div style="display:flex;gap:15px;align-items:center;">
+                <a href="admin.html" class="btn btn-outline btn-sm"><i class="fas fa-th-large"></i> Main Admin</a>
+                <a href="#" onclick="logout()" class="btn btn-danger btn-sm"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container" style="justify-content:flex-start;">
+            <ul class="nav-links" id="navLinks" style="justify-content:flex-start;">
+                <li><a href="index.html">HOME</a></li>
+                <li><a href="dashboard.html">BROWSE PGs</a></li>
+                <li><a href="admin.html">PG MANAGEMENT</a></li>
+                <li><a href="admin-dashboard.html" class="active">OWNER MANAGEMENT</a></li>
+                <li><a href="#" onclick="logout()">LOGOUT</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Layout -->
+    <div class="admin-dash-layout">
+
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-header">
+                <h3>Owner Panel</h3>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="active" onclick="showPanel('create', this)" id="sidebarCreate">
+                    <i class="fas fa-user-plus"></i> Create Owner
+                </a>
+                <a href="#" onclick="showPanel('all', this)" id="sidebarAll">
+                    <i class="fas fa-users"></i> All Owners
+                </a>
+                <a href="#" onclick="showPanel('pending', this)" id="sidebarPending">
+                    <i class="fas fa-clock"></i> Pending Approval
+                    <span class="sidebar-badge" id="pendingBadge" style="display:none;">0</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+
+            <!-- ── PANEL: Create Owner ─────────────────────── -->
+            <div class="panel active" id="panelCreate">
+                <div class="panel-header">
+                    <div>
+                        <h2><i class="fas fa-user-plus" style="color:var(--primary);margin-right:10px;"></i>Create PG Owner Account</h2>
+                        <p>Manually create a fully approved owner account. The owner can log in immediately.</p>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <h3><i class="fas fa-id-card"></i> Owner Details</h3>
+                    <form id="createOwnerForm" onsubmit="handleCreateOwner(event)">
+                        <div class="create-form">
+                            <div class="form-group">
+                                <label><i class="fas fa-user" style="color:var(--primary);"></i> Full Name <span class="required">*</span></label>
+                                <input type="text" id="ownerFullName" placeholder="e.g. Rajesh Kumar" required>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-envelope" style="color:var(--primary);"></i> Email Address <span class="required">*</span></label>
+                                <input type="email" id="ownerEmail" placeholder="owner@example.com" required>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-phone" style="color:var(--primary);"></i> Phone Number <span class="required">*</span></label>
+                                <input type="tel" id="ownerPhone" placeholder="+91 98765 43210" required>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-lock" style="color:var(--primary);"></i> Initial Password <span class="required">*</span></label>
+                                <input type="password" id="ownerPassword" placeholder="Min. 6 characters" required minlength="6">
+                            </div>
+                            <div class="form-group full-width">
+                                <label><i class="fas fa-building" style="color:var(--primary);"></i> Link to Existing PG Listing <span style="color:var(--gray);font-weight:400;">(optional)</span></label>
+                                <select id="ownerPGName">
+                                    <option value="">— Don't link to a PG yet —</option>
+                                </select>
+                                <small style="color:var(--gray);display:block;margin-top:6px;">If selected, this owner will be linked as the contact for that PG listing.</small>
+                            </div>
+                        </div>
+                        <div style="margin-top:25px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+                            <button type="submit" class="btn btn-primary btn-lg" id="createOwnerBtn">
+                                <i class="fas fa-user-plus"></i> Create Owner Account
+                            </button>
+                            <button type="reset" class="btn btn-outline" onclick="document.getElementById('createOwnerForm').reset()">
+                                <i class="fas fa-redo"></i> Clear Form
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="content-card" style="border-top-color:var(--accent);">
+                    <h3><i class="fas fa-info-circle" style="color:var(--accent);"></i> What happens next?</h3>
+                    <ul style="list-style:none;display:flex;flex-direction:column;gap:12px;">
+                        <li style="display:flex;align-items:flex-start;gap:12px;">
+                            <span style="background:var(--success);color:white;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.75rem;flex-shrink:0;">✓</span>
+                            <span>The owner account is created with <strong>is_approved = true</strong> — they can log in immediately.</span>
+                        </li>
+                        <li style="display:flex;align-items:flex-start;gap:12px;">
+                            <span style="background:var(--accent);color:white;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.75rem;flex-shrink:0;">✓</span>
+                            <span>If you linked a PG listing, the owner's email is set as the PG's contact owner.</span>
+                        </li>
+                        <li style="display:flex;align-items:flex-start;gap:12px;">
+                            <span style="background:var(--primary);color:white;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.75rem;flex-shrink:0;">→</span>
+                            <span>Share the login credentials with the owner so they can access their <a href="owner-login.html" style="color:var(--primary);font-weight:700;">Owner Dashboard</a>.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ── PANEL: All Owners ───────────────────────── -->
+            <div class="panel" id="panelAll">
+                <div class="panel-header">
+                    <div>
+                        <h2><i class="fas fa-users" style="color:var(--primary);margin-right:10px;"></i>All PG Owners</h2>
+                        <p>Complete list of all owner accounts in the system.</p>
+                    </div>
+                    <button class="btn btn-outline btn-sm" onclick="loadAllOwners()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+
+                <div class="mini-stats">
+                    <div class="mini-stat">
+                        <div class="num" id="statTotalOwners">—</div>
+                        <div class="lbl">Total Owners</div>
+                    </div>
+                    <div class="mini-stat">
+                        <div class="num" id="statApprovedOwners">—</div>
+                        <div class="lbl">Approved</div>
+                    </div>
+                    <div class="mini-stat">
+                        <div class="num" id="statPendingOwners">—</div>
+                        <div class="lbl">Pending</div>
+                    </div>
+                    <div class="mini-stat">
+                        <div class="num" id="statLinkedPGs">—</div>
+                        <div class="lbl">Linked to PGs</div>
+                    </div>
+                </div>
+
+                <div class="content-card" style="padding:0;overflow:hidden;">
+                    <div class="owners-table-wrap">
+                        <table class="owners-table">
+                            <thead>
+                                <tr>
+                                    <th>Owner</th>
+                                    <th>Phone</th>
+                                    <th>Status</th>
+                                    <th>Linked PG</th>
+                                    <th>Joined</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allOwnersTableBody">
+                                <tr class="empty-row"><td colspan="6">Loading owners...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── PANEL: Pending Owners ──────────────────── -->
+            <div class="panel" id="panelPending">
+                <div class="panel-header">
+                    <div>
+                        <h2><i class="fas fa-clock" style="color:var(--warning);margin-right:10px;"></i>Pending Approval</h2>
+                        <p>PG owners who self-registered and are waiting for your approval.</p>
+                    </div>
+                    <button class="btn btn-outline btn-sm" onclick="loadPendingOwners()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+
+                <div id="noPendingBanner" class="pending-banner hidden">
+                    <i class="fas fa-check-circle" style="color:var(--success);font-size:1.3rem;"></i>
+                    <span>All caught up! No pending owner approvals at this time.</span>
+                </div>
+
+                <div class="content-card" style="padding:0;overflow:hidden;">
+                    <div class="owners-table-wrap">
+                        <table class="owners-table">
+                            <thead>
+                                <tr>
+                                    <th>Owner</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Applied On</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pendingOwnersTableBody">
+                                <tr class="empty-row"><td colspan="5">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+
+        // ── Auth guard ────────────────────────────────────────
+        (function() {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (!localStorage.getItem('token') || user.role !== 'admin') {
+                showToast('Admin access required', 'error');
+                setTimeout(() => window.location.href = 'login.html', 1200);
+            }
+        })();
+
+        // ── Panel switching ───────────────────────────────────
+        function showPanel(name, link) {
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+            document.getElementById('panel' + name.charAt(0).toUpperCase() + name.slice(1)).classList.add('active');
+            link.classList.add('active');
+
+            // Lazy-load data
+            if (name === 'all')     loadAllOwners();
+            if (name === 'pending') loadPendingOwners();
+        }
+
+        // ── Load PG list into dropdown ────────────────────────
+        async function loadPGDropdown() {
+            try {
+                const res = await fetch(`${API_URL}/pg?limit=100`);
+                const data = await res.json();
+                const sel = document.getElementById('ownerPGName');
+                data.pgs.forEach(pg => {
+                    const opt = document.createElement('option');
+                    opt.value = pg.name;
+                    opt.textContent = `${pg.name} (${pg.address?.area || ''})`;
+                    sel.appendChild(opt);
+                });
+            } catch (e) { console.warn('Could not load PGs for dropdown'); }
+        }
+
+        // ── Create Owner ──────────────────────────────────────
+        async function handleCreateOwner(e) {
+            e.preventDefault();
+            const token = localStorage.getItem('token');
+            const btn = document.getElementById('createOwnerBtn');
+            btn.innerHTML = '<div class="spinner" style="width:18px;height:18px;border-width:3px;"></div> Creating...';
+            btn.disabled = true;
+
+            const pgName = document.getElementById('ownerPGName').value;
+
+            try {
+                const res = await fetch(`${API_URL}/admin/create-owner`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        fullName: document.getElementById('ownerFullName').value,
+                        email:    document.getElementById('ownerEmail').value,
+                        phone:    document.getElementById('ownerPhone').value,
+                        password: document.getElementById('ownerPassword').value,
+                        pgName:   pgName || undefined,
+                    })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    showToast(data.message, 'success');
+                    document.getElementById('createOwnerForm').reset();
+                    loadPendingBadge(); // Refresh badge count
+                } else {
+                    showToast(data.message || 'Error creating owner', 'error');
+                }
+            } catch (err) {
+                showToast('Connection error. Is the server running?', 'error');
+            }
+
+            btn.innerHTML = '<i class="fas fa-user-plus"></i> Create Owner Account';
+            btn.disabled = false;
+        }
+
+        // ── Load All Owners ───────────────────────────────────
+        async function loadAllOwners() {
+            const token = localStorage.getItem('token');
+            const tbody = document.getElementById('allOwnersTableBody');
+            tbody.innerHTML = '<tr class="empty-row"><td colspan="6"><div class="spinner" style="margin:0 auto;"></div></td></tr>';
+
+            try {
+                const res = await fetch(`${API_URL}/admin/owners`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                const owners = data.owners || [];
+
+                // Stats
+                const approved = owners.filter(o => o.is_approved).length;
+                const pending  = owners.filter(o => !o.is_approved).length;
+                const linked   = owners.filter(o => o.pg_id).length;
+                document.getElementById('statTotalOwners').textContent    = owners.length;
+                document.getElementById('statApprovedOwners').textContent = approved;
+                document.getElementById('statPendingOwners').textContent  = pending;
+                document.getElementById('statLinkedPGs').textContent      = linked;
+
+                if (owners.length === 0) {
+                    tbody.innerHTML = '<tr class="empty-row"><td colspan="6">No owners found</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = owners.map(o => `
+                    <tr>
+                        <td>
+                            <div style="font-weight:700;color:var(--secondary);">${escHtml(o.full_name)}</div>
+                            <div style="font-size:0.8rem;color:var(--gray);">${escHtml(o.email)}</div>
+                        </td>
+                        <td>${escHtml(o.phone || '—')}</td>
+                        <td>
+                            <span class="badge ${o.is_approved ? 'badge-approved' : 'badge-pending'}">
+                                ${o.is_approved ? '✓ Approved' : '⏳ Pending'}
+                            </span>
+                        </td>
+                        <td>
+                            ${o.pg_name
+                                ? `<span style="font-weight:600;color:var(--secondary);">${escHtml(o.pg_name)}</span>
+                                   <div style="font-size:0.75rem;color:var(--gray);">${escHtml(o.area || '')}</div>`
+                                : '<span style="color:var(--gray);font-size:0.85rem;">— Not linked —</span>'}
+                        </td>
+                        <td style="font-size:0.85rem;color:var(--gray);">${new Date(o.created_at).toLocaleDateString('en-IN')}</td>
+                        <td>
+                            <div class="action-btns">
+                                ${!o.is_approved
+                                    ? `<button class="btn-approve" onclick="setApproval(${o.id}, true)"><i class="fas fa-check"></i> Approve</button>`
+                                    : `<button class="btn-reject" onclick="setApproval(${o.id}, false)"><i class="fas fa-ban"></i> Revoke</button>`}
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+
+            } catch (err) {
+                tbody.innerHTML = '<tr class="empty-row"><td colspan="6">Error loading owners</td></tr>';
+            }
+        }
+
+        // ── Load Pending Owners ───────────────────────────────
+        async function loadPendingOwners() {
+            const token = localStorage.getItem('token');
+            const tbody = document.getElementById('pendingOwnersTableBody');
+            tbody.innerHTML = '<tr class="empty-row"><td colspan="5"><div class="spinner" style="margin:0 auto;"></div></td></tr>';
+
+            try {
+                const res = await fetch(`${API_URL}/admin/owners/pending`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                const owners = data.pendingOwners || [];
+
+                document.getElementById('noPendingBanner').classList.toggle('hidden', owners.length > 0);
+
+                if (owners.length === 0) {
+                    tbody.innerHTML = '<tr class="empty-row"><td colspan="5">No pending applications</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = owners.map(o => `
+                    <tr>
+                        <td><strong style="color:var(--secondary);">${escHtml(o.full_name)}</strong></td>
+                        <td style="font-size:0.85rem;">${escHtml(o.email)}</td>
+                        <td>${escHtml(o.phone || '—')}</td>
+                        <td style="font-size:0.85rem;color:var(--gray);">${new Date(o.created_at).toLocaleDateString('en-IN')}</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="btn-approve" onclick="setApproval(${o.id}, true)">
+                                    <i class="fas fa-check"></i> Approve
+                                </button>
+                                <button class="btn-reject" onclick="setApproval(${o.id}, false)">
+                                    <i class="fas fa-times"></i> Reject
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+
+            } catch (err) {
+                tbody.innerHTML = '<tr class="empty-row"><td colspan="5">Error loading pending owners</td></tr>';
+            }
+        }
+
+        // ── Approve / Reject ──────────────────────────────────
+        async function setApproval(ownerId, approved) {
+            const token = localStorage.getItem('token');
+            const action = approved ? 'Approve' : 'Reject';
+            if (!confirm(`${action} this owner?`)) return;
+
+            try {
+                const res = await fetch(`${API_URL}/admin/owners/${ownerId}/approve`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ approved })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showToast(data.message, 'success');
+                    loadAllOwners();
+                    loadPendingOwners();
+                    loadPendingBadge();
+                } else {
+                    showToast(data.message || 'Error', 'error');
+                }
+            } catch (err) {
+                showToast('Connection error', 'error');
+            }
+        }
+
+        // ── Sidebar pending badge ─────────────────────────────
+        async function loadPendingBadge() {
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch(`${API_URL}/admin/owners/pending`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                const count = data.count || 0;
+                const badge = document.getElementById('pendingBadge');
+                if (count > 0) {
+                    badge.textContent = count;
+                    badge.style.display = 'inline-block';
+                } else {
+                    badge.style.display = 'none';
+                }
+            } catch (e) { /* silent fail */ }
+        }
+
+        // ── XSS helper ────────────────────────────────────────
+        function escHtml(str) {
+            return String(str || '')
+                .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+                .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        // ── Init ──────────────────────────────────────────────
+        checkAuthState();
+        loadPGDropdown();
+        loadPendingBadge();
+    </script>
+</body>
+</html>

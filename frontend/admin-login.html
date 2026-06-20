@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PG Owner Login | CET Thalassery PG Finder</title>
+    <meta name="description" content="Login to manage your PG listing on CET Thalassery PG Finder.">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body>
+
+    <!-- Auth Container -->
+    <div class="auth-container">
+        
+        <!-- Background graphics -->
+        <div class="auth-bg-graphic graphic-1"></div>
+        <div class="auth-bg-graphic graphic-2"></div>
+        <div class="auth-bg-graphic graphic-3"></div>
+
+        <div class="auth-card">
+            <div class="auth-header">
+                <img src="images/coetlogo.png" alt="CET Logo" class="auth-logo">
+                <h2>Admin Portal</h2>
+                <p>Secure login for platform administrators.</p>
+            </div>
+
+            <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
+                <div class="form-group">
+                    <label for="email">Admin Email Address</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" id="email" placeholder="admin@example.com" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                        <label for="password">Password</label>
+                    </div>
+                    <div class="input-with-icon">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="password" placeholder="Enter your password" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full" id="loginBtn">
+                    Login as Admin
+                </button>
+            </form>
+
+            <div class="auth-links">
+                <p><a href="index.html">← Back to Role Selection</a></p>
+            </div>
+
+            <!-- Demo Credentials Helper -->
+            <div style="margin-top:20px; background:white; padding:15px 20px; border-radius:10px; border-left:4px solid var(--danger); box-shadow:0 4px 15px rgba(0,0,0,0.05); cursor:pointer; font-size:0.85rem;" onclick="document.getElementById('email').value='admin@pgfinder.com'; document.getElementById('password').value='admin123';">
+                <strong style="display:block; margin-bottom:8px; color:var(--dark);">Demo Accounts <span style="color:var(--gray);font-weight:normal;">(click to fill)</span></strong>
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+                    <i class="fas fa-shield-alt" style="color:var(--danger);"></i>
+                    <span style="color:var(--gray-dark);"><strong>Admin:</strong> admin@pgfinder.com / admin123</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+
+        async function handleAdminLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner" style="width:20px;height:20px;border-width:2px;display:inline-block;vertical-align:middle;margin-right:8px;"></span> Authenticating...';
+
+            try {
+                const res = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await res.json();
+                
+                if (res.ok) {
+                    if (data.role !== 'admin') {
+                        throw new Error('Access denied. Administrator privileges required.');
+                    }
+                    localStorage.setItem('token', data.token);
+                    
+                    // Remove token from user object for storage
+                    const userObj = { ...data };
+                    delete userObj.token;
+                    localStorage.setItem('user', JSON.stringify(userObj));
+                    
+                    showToast('Admin login successful! Redirecting...', 'success');
+                    
+                    setTimeout(() => {
+                        window.location.href = 'admin.html';
+                    }, 1000);
+                } else {
+                    showToast(data.message || 'Login failed', 'error');
+                    btn.innerHTML = 'Login as Admin';
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                showToast(err.message || 'Connection error. Is the server running?', 'error');
+                btn.innerHTML = 'Login as Admin';
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

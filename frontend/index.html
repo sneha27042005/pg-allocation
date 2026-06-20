@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PG Finder - College of Engineering Thalassery</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body>
+    <script>
+        // Auth Guard: If already logged in, redirect immediately to dashboard
+        const token = localStorage.getItem('token');
+        const userStr = localStorage.getItem('user');
+        if (token && userStr) {
+            try {
+                const user = JSON.parse(userStr);
+                if (user.role === 'admin') {
+                    window.location.replace('admin.html');
+                } else if (user.role === 'owner') {
+                    window.location.replace('owner-dashboard.html');
+                } else {
+                    window.location.replace('dashboard.html');
+                }
+            } catch(e) {}
+        }
+    </script>
+
+    <!-- Top Header -->
+    <div class="top-header">
+        <div class="top-header-container">
+            <div class="logo-section">
+                <img src="images/coetlogo.png" alt="CET Logo" class="logo-img">
+                <div class="logo-text">
+                    <h1>COLLEGE OF ENGINEERING THALASSERY</h1>
+                    <div class="subtitle1">ISO Certified Institution with NBA Accredited Programmes*</div>
+                    <div class="subtitle2">Government Cost Sharing Engineering College Under CAPE</div>
+                    <div class="subtitle3">Approved by AICTE, Affiliated to APJ Abdul Kalam Technological University<br>
+                    & Cochin University of Science and Technology (CUSAT)</div>
+                </div>
+            </div>
+            <div class="header-info">
+                <div class="header-info-top">
+                    <span><i class="fas fa-university"></i> <strong>College Code : TLY</strong></span>
+                    <span><i class="fas fa-user-circle"></i> <strong>CMS Login</strong></span>
+                    <span><i class="fas fa-phone-alt"></i> <strong>Contact Us</strong></span>
+                    <span><strong>KTU</strong></span>
+                    <span class="online-pay"><i class="fas fa-money-bill-wave"></i> <strong>PG Subscription</strong></span>
+                </div>
+                <div class="header-info-bottom">
+                    <span><i class="fas fa-phone"></i> +91 62383 40901</span>
+                    <span><i class="fas fa-phone"></i> +91 94463 07190</span>
+                    <span><i class="fas fa-envelope"></i> principal@cethalassery.ac.in</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-hamburger" onclick="toggleMenu()">
+                <span></span><span></span><span></span>
+            </div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html" class="active">HOME</a></li>
+                <li><a href="register.html">REGISTER</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Banner (Role Selection) -->
+    <section class="hero" style="min-height: 70vh; display: flex; align-items: center; justify-content: center;">
+        <div class="hero-content" style="max-width: 800px; text-align: center;">
+            <h1>Welcome to <span class="highlight">PG Finder</span></h1>
+            <p style="font-size: 1.2rem; margin-bottom: 40px; color: rgba(255,255,255,0.9);">Please select your role to continue.</p>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                <a href="login.html" class="btn btn-primary" style="padding: 20px; font-size: 1.1rem; display: flex; flex-direction: column; align-items: center; gap: 10px; border-radius: 12px;">
+                    <i class="fas fa-user-graduate" style="font-size: 2rem;"></i>
+                    Login as Student
+                </a>
+                
+                <a href="owner-login.html" class="btn btn-secondary" style="padding: 20px; font-size: 1.1rem; display: flex; flex-direction: column; align-items: center; gap: 10px; border-radius: 12px; background: white; color: var(--primary);">
+                    <i class="fas fa-home" style="font-size: 2rem;"></i>
+                    Login as PG Owner
+                </a>
+
+                <a href="admin-login.html" class="btn btn-secondary" style="padding: 20px; font-size: 1.1rem; display: flex; flex-direction: column; align-items: center; gap: 10px; border-radius: 12px; background: rgba(0,0,0,0.5); color: white; border: 1px solid rgba(255,255,255,0.2);">
+                    <i class="fas fa-user-shield" style="font-size: 2rem;"></i>
+                    Login as Admin
+                </a>
+            </div>
+        </div>
+    </section>
+
+
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div>
+                <div class="footer-logo">
+                    <img src="https://cethalassery.ac.in/images/logo.png" alt="CET" onerror="this.src='https://via.placeholder.com/60?text=CET'">
+                    <div class="text">
+                        <h3>PG Finder</h3>
+                        <p style="font-size:0.85rem;">CET Thalassery</p>
+                    </div>
+                </div>
+                <p>Official PG accommodation finder for students of College of Engineering, Thalassery. Find verified PGs with complete amenities and location details.</p>
+            </div>
+            <div>
+                <h4>Quick Links</h4>
+                <a href="index.html" style="display:block;">→ Home</a>
+                <a href="register.html" style="display:block;">→ Register</a>
+                <a href="login.html" style="display:block;">→ Login</a>
+                <a href="#" style="display:block;">→ FAQs</a>
+                <a href="#" style="display:block;">→ Help & Support</a>
+            </div>
+            <div>
+                <h4>Contact</h4>
+                <p><i class="fas fa-envelope" style="color:var(--primary-light);"></i> support@pgfinder.in</p>
+                <p><i class="fas fa-phone" style="color:var(--primary-light);"></i> +91 98765 43210</p>
+                <p><i class="fas fa-map-marker-alt" style="color:var(--primary-light);"></i> CET Thalassery, Eranholi PO, Kannur-DT, Kerala</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 PG Finder - College of Engineering Thalassery. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/auth.js"></script>
+    <script defer>
+        // Load data without blocking page render
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuthState();
+        });
+    </script>
+</body>
+</html>
