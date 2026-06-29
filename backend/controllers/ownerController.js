@@ -157,8 +157,7 @@ const uploadPGImages = async (req, res) => {
             return res.status(400).json({ message: 'No files were uploaded.' });
         }
 
-        const baseUrl = process.env.FRONTEND_URL || 'http://localhost:5000';
-        const newImageUrls = req.files.map(file => `${baseUrl}/uploads/${file.filename}`);
+        const newImageUrls = req.files.map(file => file.path);
 
         // Append to the existing images array
         const { rows } = await pool.query(
